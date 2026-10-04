@@ -438,6 +438,14 @@ Describe 'Command-line parsing' {
         $p.Positional       | Should -Be @('x')
     }
 
+    It 'reads an option whose name starts with a digit, as the Python peer does' {
+        # `cred key protect --1password` was a positional here and a switch
+        # there, so cred-ps silently wrapped with DPAPI instead.
+        $p = InModule { Read-CredOptions @('--1password', 'x') -Switches @('1password') }
+        $p.Options['1password'] | Should -BeTrue
+        $p.Positional           | Should -Be @('x')
+    }
+
     It 'maps short forms and lower-cases option names' {
         $p = InModule { Read-CredOptions @('-n', 'x') -Switches @('no-newline') -Short @{ n = 'no-newline' } }
         $p.Options['no-newline'] | Should -BeTrue

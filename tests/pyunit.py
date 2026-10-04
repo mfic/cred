@@ -76,6 +76,10 @@ opts, pos = cred.read_options(["x", "--field"])
 check("read_options: a trailing value-taking option is a flag",
       (opts, pos), ({"field": True}, ["x"]))
 
+opts, pos = cred.read_options(["--1password", "x"], switches=("1password",))
+check("read_options: an option name may start with a digit",
+      (opts, pos), ({"1password": True}, ["x"]))
+
 opts, pos = cred.read_options(["-n", "x"], switches=("no-newline",),
                               short={"n": "no-newline"})
 check("read_options: short forms", (opts, pos), ({"no-newline": True}, ["x"]))

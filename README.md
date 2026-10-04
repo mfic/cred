@@ -200,6 +200,8 @@ $v = Read-CredValue acme-api/ssl-key            # .Bytes with .Kind and .IsBinar
 | `cred keygen` | Create your key; `--show` prints the public half |
 | `cred key` | Where your key is and how it is protected |
 | `cred key protect` | Wrap the key with the OS keystore |
+| `cred key protect --1password` | Move the key into 1Password instead |
+| `cred key link <op://…>` | Use a key that is already in 1Password |
 | `cred key unprotect` | Unwrap it, before moving machine or account |
 | `cred import <path>` | Bring existing PSCredential files into a store |
 | `cred export <folder>` | Write credentials back out as PSCredential files |
@@ -389,6 +391,36 @@ After wrapping, the file on disk contains no key material — cred unwraps it in
 memory and pipes it to age, so the plaintext key is never a file again. Back it
 up first: a wrapped key does not survive a new machine, a reinstall, or a
 changed account. Before you move, run `cred key unprotect`.
+
+### In 1Password
+
+If you use 1Password, the key can live there instead. This needs the 1Password
+CLI (`winget install AgileBits.1Password.CLI`):
+
+```powershell
+cred key protect --1password --vault Dev     # --vault is optional
+```
+
+This creates a Password item named `cred age key (<machine>)` with your public
+key in its notes, checks that 1Password returns the same key, and only then
+replaces the local file with one that holds just the item's `op://` reference.
+Unlike a DPAPI-wrapped key, the key now goes wherever your 1Password account
+goes. On another machine, link to it instead of running `cred keygen`:
+
+```powershell
+cred key link op://<vault-id>/<item-id>/password
+```
+
+`cred key` prints the reference. `cred key unprotect` writes the key back to a
+local file and leaves the 1Password item alone.
+
+The trade-off is that this is the one protection that can ask a question. With
+the desktop app, `op` asks for Windows Hello or Touch ID when it has not been
+used for a while. Scripts and CI should use a [service
+account](https://developer.1password.com/docs/service-accounts/): set
+`OP_SERVICE_ACCOUNT_TOKEN` and `op` never prompts. When 1Password won't answer,
+cred stops with the reason `op` gave and does not fall back to anything. Each
+command that decrypts calls `op read` once.
 
 This deliberately does **not** touch the store. The store stays OS-independent,
 so it still travels with the code and still opens on Linux.

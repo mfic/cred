@@ -631,6 +631,39 @@ The trade is stated at the point of use and again here: a wrapped key does not
 survive a new machine, a reinstall, or a changed account. `cred key protect`
 takes `--backup` and warns when you do not use it.
 
+## The key in 1Password
+
+`cred key protect --1password` is the one exception to "a keystore never
+prompts". This was decided on purpose, not missed. 1Password is not an OS
+keystore: it is a separate install, and with the desktop app `op` asks for
+Windows Hello or Touch ID when it has not been used for a while. For a person at
+a keyboard that prompt is the point. For a script, the answer is a service
+account (`OP_SERVICE_ACCOUNT_TOKEN`), which `op` uses without asking. cred adds
+no fallback of its own: when `op` fails, the error carries `op`'s reason and
+names both ways out.
+
+It uses the same identity-file format and filename. The `protection` field says
+`1password`, and in place of `data` the file has `ref`, an `op://` secret
+reference built from the vault and item IDs so that renaming either does not
+break it. A reference is not a secret, so it is allowed on argv. The key itself
+crosses only pipes: stdout of `op read --no-newline`, and stdin of
+`op item create -` as an item template (`op` warns that assignment arguments
+are visible to other processes). Only the `AGE-SECRET-KEY-` line is stored, not
+age-keygen's comments.
+
+Everything downstream was already in place. `identity_text` /
+`Get-CredIdentityText` choose how to open the key from the file's `protection`
+field, and every wrapped key is already piped to age on `-i -`. So 1Password is
+one more branch in that dispatch plus the commands that create the pointer:
+`protect --1password`, `link`, and `unprotect`, which works unchanged.
+`Private/OnePassword.ps1` and the 1Password section of `cred_store.py` own the
+rest.
+
+What it gains over DPAPI is portability. The key is not bound to a machine, so
+a second machine runs `cred key link <ref>` instead of generating a key and
+being added as a recipient. `cred doctor` reports only whether `op` is
+installed; it does not call it, because that call could prompt.
+
 ## The PSCredential boundary
 
 `Import-Cred` and `Export-Cred` exist for migration and for tools that still
@@ -680,6 +713,7 @@ src/Cred/
     Secrets.ps1   SecureString conversion and prompting
     Providers.ps1 the crypto seam: age, and where a provider keeps its key
     Identity.ps1  the identity file: its format, reading it, writing it
+    OnePassword.ps1  the key held in 1Password: op read, op item create
     Config.ps1    project discovery, registry, config read/write
     Store.ps1     locking, the read spine (store view), the write spine
   Public/         one file per area; every function has help and examples
@@ -697,6 +731,7 @@ tests/
   Concurrency.Tests.ps1  multi-process races against the real lock
   Cli.Tests.ps1          the CLI as a process: argv, exit codes, leak hygiene
   Keystore.Tests.ps1     wrapping the key, and that it leaves no key on disk
+  OnePassword.Tests.ps1  the key in 1Password, both CLIs, against fake_op.py
   Migration.Tests.ps1    the PSCredential import/export boundary
   PythonCli.Tests.ps1    the default CLI on its own
   pyunit.py              the Python argv parser and entry rules, directly

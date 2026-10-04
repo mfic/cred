@@ -13,6 +13,7 @@
     FunctionsToExport = @(
         'Add-CredRecipient'
         'Assert-CredReadModeApplies'
+        'Connect-CredIdentity'
         'ConvertTo-CredCallArguments'
         'ConvertTo-CredMaskedValue'
         'ConvertTo-CredValueStat'

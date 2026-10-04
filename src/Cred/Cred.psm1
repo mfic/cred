@@ -20,6 +20,7 @@ $privateOrder = @(
     'Secrets.ps1'
     'Providers.ps1'
     'Identity.ps1'
+    'OnePassword.ps1'
     'Config.ps1'
     'Store.ps1'
 )
@@ -43,6 +44,7 @@ foreach ($file in $public) { . $file.FullName }
 $exported = @(
     'Add-CredRecipient'
     'Assert-CredReadModeApplies'
+    'Connect-CredIdentity'
     'ConvertTo-CredCallArguments'
     'ConvertTo-CredMaskedValue'
     'ConvertTo-CredValueStat'
