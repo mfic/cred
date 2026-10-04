@@ -58,6 +58,13 @@ function Test-CredHealth {
         # machine is exactly the case worth being able to see here. Naming
         # DPAPI for any wrapped key mislabelled a systemd-creds one.
         Add-Row 'identity protection' 'Ok' (Get-CredIdentityProtection -Path $identity)
+        # Only whether op is there: asking it anything could prompt.
+        if ((Get-CredIdentityProtection -Path $identity) -eq $script:CredOnePassword) {
+            $op = Resolve-CredExecutable -Name 'op' -OverridePath $env:CRED_OP_PATH
+            Add-Row '1password' $(if ($op) { 'Ok' } else { 'Fail' }) `
+                    $(if ($op) { $op } else { 'The 1Password CLI (op) was not found.' }) `
+                    'Install it: winget install AgileBits.1Password.CLI'
+        }
 
         $keystore = Get-CredKeystoreName
         Add-Row 'keystore' $(if ($keystore -ne 'none') { 'Ok' } else { 'Warn' }) `

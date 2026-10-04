@@ -98,6 +98,10 @@ COMMANDS
   key                              Show where your key is and how it is held
   key protect                      Wrap it with the OS keystore
       --backup <file>              Save the unwrapped key first (do this)
+      --1password                  Move it into 1Password instead
+      --vault <name>               Which 1Password vault (default: your own)
+  key link <op://vault/item/field> Use a key that is already in 1Password
+      --force                      Replace the key here (backs it up)
   key unprotect                    Unwrap it, before moving machine or account
       --provider <name>            Which backend's key (default: age)
 
@@ -231,7 +235,8 @@ COMMANDS: Dict[str, Dict[str, Any]] = {
     "recipients": {"switches": ("yes",), "short": {"y": "yes"}, "value": _PROJECT},
     "keygen":     {"switches": ("show", "force", "protect"),
                    "value": ("provider", "path")},
-    "key":        {"switches": ("force",), "value": ("backup", "provider", "path")},
+    "key":        {"switches": ("force", "1password"),
+                   "value": ("backup", "provider", "path", "vault")},
     "project":    {"value": ()},
     "providers":  {"value": ()},
     "doctor":     {"switches": ("repair",), "value": _PROJECT},
@@ -837,7 +842,7 @@ def cmd_keygen(rest: List[str]) -> int:
 
 def cmd_key(rest: List[str]) -> int:
     sub = rest[0].lower() if rest else ""
-    opts, _ = parse_command("key", rest[1:] if rest else [])
+    opts, positional = parse_command("key", rest[1:] if rest else [])
     # Wrapping is meaningless for a provider that keeps its own keys, and
     # silently wrapping age's key for such a project would be worse than a
     # refusal.
@@ -845,13 +850,23 @@ def cmd_key(rest: List[str]) -> int:
     path = cs.provider_identity_path(None, prov["name"])
 
     if sub == "protect":
+        if opts.get("1password"):
+            return _key_protect_1password(path, opts, prov)
         return _key_protect(path, opts)
     if sub in ("unprotect", "unwrap"):
         return _key_unprotect(path)
+    if sub == "link":
+        if len(positional) != 1:
+            raise cs.CredError("Usage: cred key link <op://vault/item/field>",
+                               code=cs.EXIT_USAGE)
+        return _key_link(path, positional[0], opts, prov)
 
     out(f"path        {path}")
     out(f"exists      {path.is_file()}")
     out(f"protection  {cs.identity_protection(path)}")
+    ref = cs.identity_reference(path) if path.is_file() else None
+    if ref:
+        out(f"reference   {ref}")
     out(f"keystore    {cs.keystore_name() if cs.keystore_available() else 'none available here'}")
     if path.is_file():
         try:
@@ -873,24 +888,11 @@ def _key_protect(path, opts) -> int:
         raise cs.CredError(f"No key at '{path}' to wrap.",
                            ["Create one first: cred keygen"], cs.EXIT_KEY)
     if cs.identity_is_wrapped(path):
-        out(f"Key was already wrapped ({cs.keystore_name()}).")
+        out(f"Key was already wrapped ({cs.identity_protection(path)}).")
         return cs.EXIT_OK
 
     text = cs.read_text(path)
-
-    backup = opts.get("backup")
-    if backup and backup is not True:
-        backup_path = Path(str(backup))
-        if backup_path.exists() and not opts.get("force"):
-            raise cs.CredError(f"'{backup_path}' already exists.",
-                               ["Choose another path, or pass --force."],
-                               cs.EXIT_USAGE)
-        cs.write_private_text(backup_path, text)
-        out(f"Unwrapped key copied to '{backup_path}'. That file is the key -- "
-            "store it somewhere safe and offline.")
-    else:
-        out("No --backup given. If this account or machine is lost, a wrapped "
-            "key cannot be recovered.")
+    _key_backup(text, opts)
 
     target = path.parent / cs.WRAPPED_IDENTITY_NAME
     cs.write_private_text(target, cs.wrap_identity(text))
@@ -909,16 +911,123 @@ def _key_protect(path, opts) -> int:
     return cs.EXIT_OK
 
 
+def _key_protect_1password(path, opts, prov) -> int:
+    """Move the key into a 1Password item, leaving only its reference here.
+
+    Unlike a keystore-wrapped key this one is not bound to the machine: any
+    machine signed in to the same account can `cred key link` to it.
+    """
+    if not path.is_file():
+        raise cs.CredError(f"No key at '{path}' to move into 1Password.",
+                           ["Create one first: cred keygen"], cs.EXIT_KEY)
+    if cs.identity_is_wrapped(path):
+        out(f"Key was already wrapped ({cs.identity_protection(path)}).")
+        return cs.EXIT_OK
+
+    text = cs.read_text(path)
+    keys = cs.age_key_lines(text)
+    if len(keys) != 1:
+        raise cs.CredError(
+            f"'{path}' holds {len(keys)} age keys; a 1Password item holds one.",
+            ["Split the file so each key is its own identity, then try again."],
+            cs.EXIT_KEY)
+    # No warning without --backup: the 1Password item is itself the copy
+    # that survives this machine.
+    _key_backup(text, opts, warn=False)
+
+    import socket
+    host = socket.gethostname()
+    recipient = prov["recipient"](None)
+    ref = cs.onepassword_store(
+        keys[0], opts.get("vault") or None, f"cred age key ({host})",
+        f"age identity for cred, created on {host}.\nPublic key: {recipient}")
+
+    # Prove 1Password hands back the same key before deleting the only other
+    # copy. If it does not, the item stays and the local key is untouched.
+    if cs.age_key_lines(cs.onepassword_read(ref)) != keys:
+        raise cs.CredError(
+            "1Password did not hand back the key it was given, so nothing here "
+            "was changed.",
+            [f"Your key at '{path}' is untouched. Delete the item at {ref}."],
+            cs.EXIT_KEY)
+
+    target = path.parent / cs.WRAPPED_IDENTITY_NAME
+    cs.write_private_text(target, cs.onepassword_pointer(ref))
+    if path != target:
+        path.unlink()
+    out(f"Key moved into 1password at {ref}")
+    out(f"'{target}' now only says where it is. On another machine, run: "
+        f"cred key link {ref}")
+    return cs.EXIT_OK
+
+
+def _key_link(path, ref, opts, prov) -> int:
+    """Point this machine at a key that is already in 1Password."""
+    if not cs.is_secret_reference(ref):
+        raise cs.CredError(
+            f"'{ref}' is not a 1Password secret reference.",
+            ["It looks like op://<vault>/<item>/password.",
+             "Copy it from the item in 1Password: right-click the field, "
+             "Copy Secret Reference."],
+            cs.EXIT_USAGE)
+    if path.is_file() and not opts.get("force"):
+        raise cs.CredError(
+            f"There is already a key at '{path}' ({cs.identity_protection(path)}).",
+            ["Linking would replace it. Anything encrypted only to it would "
+             "become unreadable here.",
+             "To replace it anyway (it is backed up first): "
+             f"cred key link {ref} --force"],
+            cs.EXIT_USAGE)
+
+    cs.onepassword_read(ref)    # refuses a reference that is not an age key
+
+    if path.is_file():
+        import datetime
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
+        backup = path.with_suffix(path.suffix + f".{stamp}.bak")
+        path.replace(backup)
+        cs.restrict_path(backup)
+        out(f"Existing key moved to {backup}")
+
+    target = path.parent / cs.WRAPPED_IDENTITY_NAME
+    target.parent.mkdir(parents=True, exist_ok=True)
+    cs.write_private_text(target, cs.onepassword_pointer(ref))
+    out(f"Key linked to {ref}")
+    out(f"Public key: {prov['recipient'](None)}")
+    return cs.EXIT_OK
+
+
+def _key_backup(text: str, opts, warn: bool = True) -> None:
+    """Honour --backup before the local key goes away, or say there is none."""
+    backup = opts.get("backup")
+    if backup and backup is not True:
+        backup_path = Path(str(backup))
+        if backup_path.exists() and not opts.get("force"):
+            raise cs.CredError(f"'{backup_path}' already exists.",
+                               ["Choose another path, or pass --force."],
+                               cs.EXIT_USAGE)
+        cs.write_private_text(backup_path, text)
+        out(f"Unwrapped key copied to '{backup_path}'. That file is the key -- "
+            "store it somewhere safe and offline.")
+    elif warn:
+        out("No --backup given. If this account or machine is lost, a wrapped "
+            "key cannot be recovered.")
+
+
 def _key_unprotect(path) -> int:
     if not cs.identity_is_wrapped(path):
         out("Key was not wrapped.")
         return cs.EXIT_OK
 
+    ref = cs.identity_reference(path)
     text = cs.identity_text(path)
     target = path.parent / "identity.txt"
     cs.write_private_text(target, text)
     path.unlink()
     out(f"Key unwrapped to {target}")
+    if ref:
+        out(f"The copy in 1Password ({ref}) is still there. Delete it there if "
+            "you no longer want it.")
     out(f"'{target}' is now a plaintext key, protected only by file permissions.")
     return cs.EXIT_OK
 

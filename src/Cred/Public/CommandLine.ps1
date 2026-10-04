@@ -91,7 +91,7 @@ function Read-CredOptions {
     while ($i -lt $Argv.Count) {
         $a = [string]$Argv[$i]
 
-        if ($a -match '^--([A-Za-z][A-Za-z0-9-]*)(=(.*))?$') {
+        if ($a -match '^--([A-Za-z0-9][A-Za-z0-9-]*)(=(.*))?$') {
             $name   = $Matches[1].ToLowerInvariant()
             $inline = if ($Matches[2]) { $Matches[3] } else { $null }
 
@@ -164,8 +164,8 @@ $script:CredCommandSpecs = @{
     recipients = @{ Switch = @('yes'); Short = @{ 'y' = 'yes' } }
     keygen     = @{ Switch = @('show', 'force', 'protect')
                     Value  = @('provider', 'path'); NoProject = $true }
-    key        = @{ Switch = @('force')
-                    Value  = @('backup', 'provider', 'path'); NoProject = $true }
+    key        = @{ Switch = @('force', '1password')
+                    Value  = @('backup', 'provider', 'path', 'vault'); NoProject = $true }
     project    = @{ NoProject = $true }
     providers  = @{ NoProject = $true }
     doctor     = @{ Switch = @('repair') }

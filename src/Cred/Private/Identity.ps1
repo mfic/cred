@@ -103,6 +103,10 @@ function Get-CredIdentityText {
     $file = Read-CredIdentityFile -Path $Path
     if (-not $file.IsWrapped) { return (Get-CredFileText -Path $Path) }
 
+    if ($file.Protection -eq $script:CredOnePassword) {
+        return (Read-CredOnePasswordKey -Reference ([string]$file.Meta.ref))
+    }
+
     if ($file.Protection -ne (Get-CredKeystoreName)) {
         throw (New-CredErrorRecord -Code 'NoIdentity' -Target $Path `
             -Message "'$Path' is wrapped with '$($file.Protection)', which this machine cannot open." `

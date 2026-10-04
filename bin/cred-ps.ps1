@@ -221,6 +221,10 @@ COMMANDS
   key                              Show where your key is and how it is held
   key protect                      Wrap it with the OS keystore (DPAPI)
       --backup <file>              Save the unwrapped key first (do this)
+      --1password                  Move it into 1Password instead
+      --vault <name>               Which 1Password vault (default: your own)
+  key link <op://vault/item/field> Use a key that is already in 1Password
+      --force                      Replace the key here (backs it up)
   key unprotect                    Unwrap it, before moving machine or account
       --provider <name>            Which backend's key (default: age)
 
@@ -645,9 +649,27 @@ function Invoke-CredCli {
                     if (Get-Opt $p.Options 'force')    { $call.Force = $true }
                     if (Get-Opt $p.Options 'provider') { $call.Provider = Get-Opt $p.Options 'provider' }
                     if (Get-Opt $p.Options 'path')     { $call.Path = Get-Opt $p.Options 'path' }
+                    if (Get-Opt $p.Options '1password') { $call.OnePassword = $true }
+                    if (Get-Opt $p.Options 'vault')    { $call.Vault = Get-Opt $p.Options 'vault' }
                     $r = Protect-CredIdentity @call
-                    if ($r.Changed) { Write-Line "Key wrapped with $($r.Protection) at $($r.Path)" }
-                    else            { Write-Line "Key was already wrapped ($($r.Protection))." }
+                    if (-not $r.Changed) { Write-Line "Key was already wrapped ($($r.Protection))." }
+                    elseif ($r.Reference) {
+                        Write-Line "Key moved into 1password at $($r.Reference)"
+                        Write-Line "'$($r.Path)' now only says where it is. On another machine, run: cred key link $($r.Reference)"
+                    }
+                    else { Write-Line "Key wrapped with $($r.Protection) at $($r.Path)" }
+                    return 0
+                }
+                'link' {
+                    if ($p.Positional.Count -ne 1) { throw (UsageError 'Usage: cred key link <op://vault/item/field>') }
+                    $call = @{ Confirm = $false; Reference = $p.Positional[0] }
+                    if (Get-Opt $p.Options 'force')    { $call.Force = $true }
+                    if (Get-Opt $p.Options 'provider') { $call.Provider = Get-Opt $p.Options 'provider' }
+                    if (Get-Opt $p.Options 'path')     { $call.Path = Get-Opt $p.Options 'path' }
+                    $r = Connect-CredIdentity @call
+                    if ($r.Backup) { Write-Line "Existing key moved to $($r.Backup)" }
+                    Write-Line "Key linked to $($r.Reference)"
+                    Write-Line "Public key: $($r.Recipient)"
                     return 0
                 }
                 { $_ -in 'unprotect', 'unwrap' } {
@@ -667,6 +689,7 @@ function Invoke-CredCli {
                     Write-Line "path        $($i.Path)"
                     Write-Line "exists      $($i.Exists)"
                     Write-Line "protection  $($i.Protection)"
+                    if ($i.Reference) { Write-Line "reference   $($i.Reference)" }
                     Write-Line "private     $($i.Private)"
                     Write-Line "keystore    $(if ($i.KeystoreAvailable) { 'available' } else { 'not available on this platform' })"
                     if ($i.Recipient) { Write-Line "public key  $($i.Recipient)" }

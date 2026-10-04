@@ -604,6 +604,8 @@ def identity_text(path: Path) -> str:
         return read_text(path)
 
     meta = json.loads(read_text(path))
+    if meta.get("protection") == ONEPASSWORD:
+        return onepassword_read(str(meta.get("ref") or ""))
     return keystore_unprotect(base64.b64decode(meta["data"]),
                               str(meta.get("protection") or "")).decode("utf-8")
 
@@ -1170,6 +1172,126 @@ def wrap_identity(text: str) -> str:
                 "can open it. Keep a separate backup of the unwrapped key.",
         "data": base64.b64encode(keystore_protect(text.encode("utf-8"))).decode("ascii"),
     })
+
+
+# -------------------------------------------------------------- 1Password ---
+# The key in a 1Password item instead of on disk. Not a keystore by the rules
+# above: it is an install rather than part of the OS, and with the desktop app
+# it asks (Windows Hello, Touch ID) the first time in a while. That trade is
+# deliberate. Unattended use goes through a service account, which `op` picks
+# up from OP_SERVICE_ACCOUNT_TOKEN and which never prompts.
+#
+# The identity file keeps its format and its name. Instead of `data` it holds
+# `ref`, an op:// secret reference -- not a secret, so it may go on argv. The
+# key itself only ever crosses a pipe: out of `op read` on stdout, into
+# `op item create` on stdin as an item template.
+
+ONEPASSWORD = "1password"
+
+
+def require_op() -> str:
+    op = find_executable("op", "CRED_OP_PATH")
+    if not op:
+        raise CredError(
+            "The 1Password CLI ('op') was not found, and your key is in 1Password.",
+            ["Install it:  winget install AgileBits.1Password.CLI   "
+             "(or: brew install 1password-cli)",
+             "Then re-run: cred doctor"],
+            EXIT_BACKEND)
+    return op
+
+
+def _onepassword_failed(what: str, err: str) -> CredError:
+    return CredError(
+        f"1Password did not {what}: {err or 'op exited without saying why'}",
+        ["Unlock the 1Password app, and turn on Settings > Developer > "
+         "Integrate with 1Password CLI.",
+         "For scripts and CI, set OP_SERVICE_ACCOUNT_TOKEN to a service account "
+         "that can use this vault. It never prompts.",
+         "If op says the item or vault does not exist, the reference is wrong: "
+         "cred key link <op://vault/item/password> --force",
+         # Not `op whoami`: with the desktop app it says "not signed in"
+         # even while every other command works.
+         "Check it by hand with: op vault list"],
+        EXIT_KEY)
+
+
+def is_secret_reference(ref: str) -> bool:
+    return ref.startswith("op://") and len(ref[len("op://"):].split("/")) >= 3
+
+
+def age_key_lines(text: str) -> List[str]:
+    """The secret-key lines of an age identity, without its comments."""
+    return [line.strip() for line in text.splitlines()
+            if line.strip().startswith("AGE-SECRET-KEY-")]
+
+
+def onepassword_read(ref: str) -> str:
+    """The age key from a secret reference. In memory only."""
+    if not is_secret_reference(ref):
+        raise CredError(
+            f"Your key file points at 1Password, but '{ref}' is not a secret "
+            "reference.",
+            ["Point it at the key again: cred key link op://<vault>/<item>/password"],
+            EXIT_KEY)
+    rc, out, err = _run([require_op(), "read", "--no-newline", ref])
+    if rc != 0:
+        raise _onepassword_failed(f"hand over your key ({ref})", err)
+    text = out.decode("utf-8")
+    if not age_key_lines(text):
+        raise CredError(
+            f"'{ref}' does not hold an age key.",
+            ["It should start with AGE-SECRET-KEY-. Check the vault, item and "
+             "field, and that the field is the item's password."],
+            EXIT_KEY)
+    return text + "\n"
+
+
+def onepassword_store(key: str, vault: Optional[str], title: str,
+                      notes: str) -> str:
+    """Create a Password item holding `key`, and return its secret reference.
+
+    The template goes on stdin: `op` documents assignment arguments as visible
+    to other processes, and a template as the way to pass a secret. The
+    reference uses IDs rather than names, so renaming the item or its vault
+    does not break it.
+    """
+    template = {
+        "title": title,
+        "category": "PASSWORD",
+        "fields": [
+            {"id": "password", "type": "CONCEALED", "purpose": "PASSWORD",
+             "label": "password", "value": key},
+            {"id": "notesPlain", "type": "STRING", "purpose": "NOTES",
+             "label": "notesPlain", "value": notes},
+        ],
+    }
+    argv = [require_op(), "item", "create", "--format", "json"]
+    if vault:
+        argv += ["--vault", vault]
+    rc, out, err = _run(argv + ["-"], json.dumps(template).encode("utf-8"))
+    if rc != 0:
+        raise _onepassword_failed("store your key", err)
+    item = json.loads(out.decode("utf-8"))
+    return f"op://{item['vault']['id']}/{item['id']}/password"
+
+
+def onepassword_pointer(ref: str) -> str:
+    """The identity file for a key held in 1Password. Same shape both sides."""
+    return dump_json({
+        "format": IDENTITY_FORMAT,
+        "version": 1,
+        "protection": ONEPASSWORD,
+        "note": "The key is in 1Password. This file only says where.",
+        "ref": ref,
+    })
+
+
+def identity_reference(path: Path) -> Optional[str]:
+    """The op:// reference a 1Password identity file holds, else None."""
+    if identity_protection(path) != ONEPASSWORD:
+        return None
+    return str(json.loads(read_text(path)).get("ref") or "")
 
 
 # ------------------------------------------------------- PSCredential XML ---
@@ -2363,6 +2485,12 @@ def health_rows(project: Optional[str] = None,
             # From the file, not from the platform: a key wrapped on another
             # machine is exactly the case worth being able to see here.
             row("identity protection", "Ok", identity_protection(ident))
+            # Only whether op is there: asking it anything could prompt.
+            if identity_protection(ident) == ONEPASSWORD:
+                op = find_executable("op", "CRED_OP_PATH")
+                row("1password", "Ok" if op else "Fail",
+                    op or "The 1Password CLI (op) was not found.",
+                    "Install it: winget install AgileBits.1Password.CLI")
             keystore = keystore_name()
             row("keystore", "Ok" if keystore != "none" else "Warn",
                 keystore if keystore != "none" else "none available here",
