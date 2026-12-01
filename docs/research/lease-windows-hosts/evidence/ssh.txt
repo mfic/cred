@@ -1,0 +1,14 @@
+
+Name       Status StartType
+----       ------ ---------
+ssh-agent Stopped  Disabled
+sshd      Stopped    Manual
+
+
+
+C:\Program Files\Git\usr\bin\ssh.exe
+C:\Windows\System32\OpenSSH\ssh.exe
+OpenSSH_10.5p1, OpenSSL 3.5.7 9 Jun 2026
+ssh: connect to host localhost port 22: Connection refused
+ssh rc=255
+nothing listening on :22 (grep for LISTEN; re-checked language-independently: "no TCP socket bound to port 22")

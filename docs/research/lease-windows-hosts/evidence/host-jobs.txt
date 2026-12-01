@@ -1,0 +1,17 @@
+caller: python.exe(53456) <- bash.exe(53908) <- bash.exe(51640) <- bash.exe(44484) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+79 distinct duplicable job objects; those held by claude.exe, code.exe, windowsterminal.exe, openconsole.exe, wezterm-gui.exe, pwsh.exe, powershell.exe, explorer.exe, sshd.exe:
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(4824)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(20544)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(36088)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(4904)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(39388)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(38216)'] members=2 ['bash.exe', 'claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(40396)'] members=1 ['claude.exe']
+  0x2108 ACTIVE_PROCESS|PROCESS_MEMORY|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x2000 KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x2508 ACTIVE_PROCESS|PROCESS_MEMORY|DIE_ON_UNHANDLED_EXCEPTION|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(41824)'] members=3 ['Code.exe', 'copilot-runtime.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(14628)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(12768)'] members=6 ['Code.exe', 'codex.exe', 'pet.exe', 'wsl.exe']
+all holder exes among duplicable jobs: ['Code.exe', '<other>', '<other>', '<other>', 'PowerToys.exe', 'claude.exe', '<other>', '<other>', '<other>', 'wsl.exe']

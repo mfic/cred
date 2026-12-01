@@ -1,0 +1,69 @@
+Tue Dec  1 16:03:56     2026
+caller: python.exe(23028) <- bash.exe(51840) <- bash.exe(54048) <- bash.exe(36048) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+82 distinct duplicable job objects; those held by claude.exe, code.exe, windowsterminal.exe, openconsole.exe, wezterm-gui.exe, pwsh.exe, powershell.exe, explorer.exe, sshd.exe:
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(4824)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(20544)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(36088)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(4904)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(39388)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(38216)'] members=1 ['claude.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(40396)'] members=1 ['claude.exe']
+  0x2108 ACTIVE_PROCESS|PROCESS_MEMORY|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x2000 KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x2508 ACTIVE_PROCESS|PROCESS_MEMORY|DIE_ON_UNHANDLED_EXCEPTION|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x2508 ACTIVE_PROCESS|PROCESS_MEMORY|DIE_ON_UNHANDLED_EXCEPTION|KILL_ON_JOB_CLOSE holders=['Code.exe(23720)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(41824)'] members=3 ['Code.exe', 'copilot-runtime.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(14628)'] members=1 ['Code.exe']
+  0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['Code.exe(37752)'] members=7 ['Code.exe', 'codex.exe', 'pet.exe', 'wsl.exe']
+all holder exes among duplicable jobs: ['Code.exe', '<other>', '<other>', '<other>', 'PowerToys.exe', 'claude.exe', '<other>', '<other>', '<other>', 'wsl.exe']
+Code.exe(23720)
+  Code.exe(14628)
+  Code.exe(32864)
+  Code.exe(34184)
+  Code.exe(37752)
+    Code.exe(21832)
+    pet.exe(36868)
+      conhost.exe(46808)
+    wsl.exe(43668)
+      wsl.exe(41240)
+        wslhost.exe(53592)
+          conhost.exe(18624)
+      conhost.exe(45892)
+    codex.exe(49100)
+      conhost.exe(41620)
+    wsl.exe(49316)
+      wsl.exe(39608)
+        wslhost.exe(13768)
+          conhost.exe(51248)
+      conhost.exe(52932)
+    Code.exe(50992)
+  Code.exe(41824)
+    copilot-runtime.exe(46872)
+      conhost.exe(25708)
+    Code.exe(48044)
+  Code.exe(43284)
+  Code.exe(45512)
+  Code.exe(48040)
+  Code.exe(49360)
+WindowsTerminal.exe(39220)
+  OpenConsole.exe(32184)
+  pwsh.exe(35860)
+WindowsTerminal.exe(51572)
+  powershell.exe(19916)
+  pwsh.exe(43844)
+  OpenConsole.exe(50004)
+  OpenConsole.exe(50788)
+23720 ppid=43592 
+43284 ppid=23720 --type=crashpad-handler
+32864 ppid=23720 --type=gpu-process
+45512 ppid=23720 --type=utility --utility-sub-type=network.mojom.NetworkService
+48040 ppid=23720 --type=renderer
+41824 ppid=23720 --type=utility --utility-sub-type=node.mojom.NodeService
+14628 ppid=23720 --type=utility --utility-sub-type=node.mojom.NodeService
+48044 ppid=41824 --type=fileWatcher
+37752 ppid=23720 --type=utility --utility-sub-type=node.mojom.NodeService
+49360 ppid=23720 --type=utility --utility-sub-type=node.mojom.NodeService
+21832 ppid=37752 
+50992 ppid=37752 
+34184 ppid=23720 --type=renderer

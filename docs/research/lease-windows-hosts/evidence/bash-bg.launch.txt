@@ -1,0 +1,62 @@
+{
+ "tag": "bash-bg",
+ "launcher": {
+  "pid": 37828,
+  "ppid": 41168,
+  "ctime": 134406103694927640,
+  "ancestry": "python.exe(37828) <- bash.exe(41168) <- bash.exe(50076) <- bash.exe(43324) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)",
+  "in_job": true,
+  "session": 1,
+  "own_job": {
+   "LimitFlags": "0x1800",
+   "flags": [
+    "BREAKAWAY_OK",
+    "SILENT_BREAKAWAY_OK"
+   ],
+   "assigned": 279,
+   "member_count": 279,
+   "member_exes": [
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "Code.exe",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "<other>",
+    "OpenConsole.exe",
+    "<other>",
+    "... +68"
+   ],
+   "self_is_member": true,
+   "explorer_is_member": true
+  }
+ },
+ "spawns": {
+  "detached": {
+   "ok": true,
+   "pid": 53832,
+   "flags": "0x208"
+  },
+  "breakaway": {
+   "ok": true,
+   "pid": 53076,
+   "flags": "0x1000208"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+Excerpt of an earlier run of the same query (15:55, before cleanup, while the
+probe children were alive), restored verbatim from the session transcript.
+Only the lines relevant to the probe children are kept.
+
+caller: python.exe(10316) <- bash.exe(50224) <- bash.exe(45852) <- bash.exe(1784) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+caller's own job (QueryInformationJobObject(NULL)): 0x1800 ['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK'] members 294
+  python.exe: [10316, 29728, 45472, 49856, 51328, 53592, 53780]
+  WindowsTerminal.exe: [39220, 51572]
+processes of interest NOT in this job: ['explorer.exe(34240)']
+
+Pid key (from the launch/child evidence files):
+  29728 bash-fg-breakaway   53592 bash-fg-detached
+  51328 bash-bg-exited-breakaway   53780 bash-bg-exited-detached
+  49856 sched-exit-detached   45472 sched-end-detached

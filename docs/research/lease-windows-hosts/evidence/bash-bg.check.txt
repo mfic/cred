@@ -1,0 +1,5 @@
+Tue Dec  1 15:53:02     2026
+launcher 37828 still present:
+INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgefÅhrt.
+bash-bg-breakaway                        pid=53076  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-bg-detached                         pid=53832  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']

@@ -1,0 +1,46 @@
+{
+ "tag": "sched-end",
+ "launcher": {
+  "pid": 45060,
+  "ppid": 2744,
+  "ctime": 134406104577238852,
+  "ancestry": "pythonw.exe(45060) <- svchost.exe(2744) <- services.exe(1640) <- wininit.exe(1528) <- <exited>(1428)",
+  "in_job": true,
+  "session": 1,
+  "own_job": {
+   "LimitFlags": "0x0",
+   "flags": [],
+   "assigned": 13,
+   "member_count": 13,
+   "member_exes": [
+    "<other>",
+    "PowerToys.AlwaysOnTop.exe",
+    "PowerToys.Awake.exe",
+    "PowerToys.ColorPickerUI.exe",
+    "PowerToys.CropAndLock.exe",
+    "PowerToys.FancyZones.exe",
+    "PowerToys.Peek.UI.exe",
+    "PowerToys.PowerOCR.exe",
+    "PowerToys.QuickAccess.exe",
+    "PowerToys.ShortcutGuide.exe",
+    "PowerToys.exe",
+    "python.exe",
+    "pythonw.exe"
+   ],
+   "self_is_member": true,
+   "explorer_is_member": false
+  }
+ },
+ "spawns": {
+  "detached": {
+   "ok": true,
+   "pid": 45472,
+   "flags": "0x208"
+  },
+  "breakaway": {
+   "ok": false,
+   "flags": "0x1000208",
+   "error": "PermissionError: winerror 5 [WinError 5] Zugriff verweigert"
+  }
+ }
+}

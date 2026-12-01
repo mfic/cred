@@ -1,0 +1,6 @@
+Tue Dec  1 15:54:09     2026
+INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgefÅhrt.
+sched-exit-detached                      pid=49856  alive=True  in_job=True  flags=[]
+python.exe(49856) IsProcessInJob(any)=True
+  ancestry: python.exe(49856) <- <exited>(26136)
+  (no job whose handle this user can duplicate contains it)

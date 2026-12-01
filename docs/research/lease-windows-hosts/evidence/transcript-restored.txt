@@ -1,0 +1,43 @@
+Command output that was shown in the session but not tee'd to a file at the
+time. Restored verbatim from the session transcript (only the output lines;
+the commands are given above each block). Scratchpad paths are shortened to
+<runs>.
+
+=== 15:52 Bash tool, background launcher running (launch --stay 300), BEFORE TaskStop
+$ ls <runs>/bashbg; (launcher pid + ancestry; spawns)
+bash-bg-breakaway.child.json
+bash-bg-detached.child.json
+bash-bg.launch.json
+37828 python.exe(37828) <- bash.exe(41168) <- bash.exe(50076) <- bash.exe(43324) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+{'detached': {'ok': True, 'pid': 53832, 'flags': '0x208'}, 'breakaway': {'ok': True, 'pid': 53076, 'flags': '0x1000208'}}
+(no STOP file in the listing; TaskStop was issued after this)
+
+=== 15:53 Bash tool, background "launch ...; sleep 300", BEFORE TaskStop
+$ ls <runs>/bashbg2; probe.py check --out <runs>/bashbg2; (launcher pid + ancestry)
+bash-bg-exited-breakaway.child.json
+bash-bg-exited-detached.child.json
+bash-bg-exited.launch.json
+bash-bg-exited-breakaway                 pid=51328  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-bg-exited-detached                  pid=53780  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+53880 python.exe(53880) <- bash.exe(51584) <- bash.exe(42368) <- bash.exe(53212) <- claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+(note, not output: the launcher 53880 had already returned: the launch command runs in the
+ foreground of that shell and the shell had moved on to "sleep 300")
+
+=== 15:54 Task Scheduler, cred-probe-23-exit, after schtasks /Run
+$ ls <runs>/sched-exit; schtasks /Query /TN cred-probe-23-exit /V /FO LIST | grep Status/Letztes Ergebnis/Letzte Laufzeit
+sched-exit-detached.child.json
+sched-exit.launch.json
+Status:                                                      Bereit
+Letzte Laufzeit:                                             01.12.2026 15:53:55
+Letztes Ergebnis:                                            0
+Status der geplanten Aufgabe:                                Aktiviert
+
+=== 15:54 Task Scheduler, cred-probe-23-end, after schtasks /Run, BEFORE /End
+$ ls <runs>/sched-end; schtasks /Query /TN cred-probe-23-end /FO LIST | grep -i status; (launcher); probe.py check
+sched-end-detached.child.json
+sched-end.launch.json
+Status:           Wird ausgeführt
+45060 pythonw.exe(45060) <- svchost.exe(2744) <- services.exe(1640) <- wininit.exe(1528) <- <exited>(1428)
+True 0x0
+{'detached': {'ok': True, 'pid': 45472, 'flags': '0x208'}, 'breakaway': {'ok': False, 'flags': '0x1000208', 'error': 'PermissionError: winerror 5 [WinError 5] Zugriff verweigert'}}
+sched-end-detached                       pid=45472  alive=True  in_job=True  flags=[]

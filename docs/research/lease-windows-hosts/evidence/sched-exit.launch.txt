@@ -1,0 +1,3 @@
+26136 pythonw.exe(26136) <- svchost.exe(2744) <- services.exe(1640) <- wininit.exe(1528) <- <exited>(1428)
+True {'LimitFlags': '0x0', 'flags': [], 'assigned': 12, 'member_count': 12, 'member_exes': ['<other>', 'PowerToys.AlwaysOnTop.exe', 'PowerToys.Awake.exe', 'PowerToys.ColorPickerUI.exe', 'PowerToys.CropAndLock.exe', 'PowerToys.FancyZones.exe', 'PowerToys.Peek.UI.exe', 'PowerToys.PowerOCR.exe', 'PowerToys.QuickAccess.exe', 'PowerToys.ShortcutGuide.exe', 'PowerToys.exe', 'pythonw.exe'], 'self_is_member': True, 'explorer_is_member': False}
+{'detached': {'ok': True, 'pid': 49856, 'flags': '0x208'}, 'breakaway': {'ok': False, 'flags': '0x1000208', 'error': 'PermissionError: winerror 5 [WinError 5] Zugriff verweigert'}}

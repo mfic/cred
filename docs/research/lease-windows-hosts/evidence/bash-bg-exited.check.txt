@@ -1,0 +1,6 @@
+Tue Dec  1 15:53:23     2026
+shell bash 51584 / 42368 / 53212 present?
+INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgefÅhrt.
+INFORMATION: Es werden keine Aufgaben mit den angegebenen Kriterien ausgefÅhrt.
+bash-bg-exited-breakaway                 pid=51328  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-bg-exited-detached                  pid=53780  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']

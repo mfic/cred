@@ -1,0 +1,15 @@
+== bash
+bash-fg-breakaway                        pid=29728  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-fg-detached                         pid=53592  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+== bashbg
+bash-bg-breakaway                        pid=53076  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-bg-detached                         pid=53832  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+== bashbg2
+bash-bg-exited-breakaway                 pid=51328  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-bg-exited-detached                  pid=53780  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+== sched-exit
+sched-exit-detached                      pid=49856  alive=False  in_job=True  flags=[]
+== sched-end
+sched-end-detached                       pid=45472  alive=False  in_job=True  flags=[]
+no probe python processes running
+scheduled tasks matching cred-probe*: 0

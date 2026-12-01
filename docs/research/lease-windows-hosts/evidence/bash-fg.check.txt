@@ -1,0 +1,12 @@
+Tue Dec  1 15:52:06     2026
+bash-fg-breakaway                        pid=29728  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+bash-fg-detached                         pid=53592  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+python.exe(53592) IsProcessInJob(any)=True
+  ancestry: python.exe(53592) <- <exited>(54164)
+  (no job whose handle this user can duplicate contains it)
+python.exe(29728) IsProcessInJob(any)=True
+  ancestry: python.exe(29728) <- <exited>(54164)
+  (no job whose handle this user can duplicate contains it)
+claude.exe(38216) IsProcessInJob(any)=True
+  ancestry: claude.exe(38216) <- pwsh.exe(29272) <- wezterm-gui.exe(19144) <- explorer.exe(32696) <- <exited>(33772)
+  job 0x3c00 DIE_ON_UNHANDLED_EXCEPTION|BREAKAWAY_OK|SILENT_BREAKAWAY_OK|KILL_ON_JOB_CLOSE holders=['claude.exe(38216)'] members=1 ['claude.exe']

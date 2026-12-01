@@ -1,0 +1,21 @@
+WindowsTerminal.exe(39220) IsProcessInJob(any)=True
+  ancestry: WindowsTerminal.exe(39220) <- explorer.exe(32696) <- <exited>(33772)
+  (no job whose handle this user can duplicate contains it)
+WindowsTerminal.exe(51572) IsProcessInJob(any)=True
+  ancestry: WindowsTerminal.exe(51572) <- <exited>(28816)
+  (no job whose handle this user can duplicate contains it)
+pwsh.exe(35860) IsProcessInJob(any)=True
+  ancestry: pwsh.exe(35860) <- WindowsTerminal.exe(39220) <- explorer.exe(32696) <- <exited>(33772)
+  (no job whose handle this user can duplicate contains it)
+powershell.exe(19916) IsProcessInJob(any)=True
+  ancestry: powershell.exe(19916) <- WindowsTerminal.exe(51572) <- <exited>(28816)
+  (no job whose handle this user can duplicate contains it)
+pwsh.exe(43844) IsProcessInJob(any)=True
+  ancestry: pwsh.exe(43844) <- WindowsTerminal.exe(51572) <- <exited>(28816)
+  (no job whose handle this user can duplicate contains it)
+OpenConsole.exe(32184) IsProcessInJob(any)=True
+  ancestry: OpenConsole.exe(32184) <- WindowsTerminal.exe(39220) <- explorer.exe(32696) <- <exited>(33772)
+  (no job whose handle this user can duplicate contains it)
+OpenConsole.exe(50004) IsProcessInJob(any)=True
+  ancestry: OpenConsole.exe(50004) <- WindowsTerminal.exe(51572) <- <exited>(28816)
+  (no job whose handle this user can duplicate contains it)
