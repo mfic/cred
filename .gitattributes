@@ -17,3 +17,6 @@ bin/cred text eol=lf
 # The Python peer implementation.
 *.py     text eol=lf
 bin/cred-py text eol=lf
+
+# Shell scripts run on Linux.
+*.sh     text eol=lf
