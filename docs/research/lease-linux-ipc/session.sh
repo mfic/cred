@@ -5,6 +5,7 @@
 #   setsid-survivor : start_new_session=True, WATCH=0 (only a kill stops it)
 #   setsid-watcher  : start_new_session=True, exits when its socket dir goes
 #   unit            : systemd-run --user --unit=cred-lease-test (WATCH=0)
+# With ONLY_UNIT=1 the two setsid agents are not started.
 set -u
 here=$(dirname "$(readlink -f "$0")")
 logdir=$1
@@ -12,7 +13,9 @@ HOLD=${HOLD:-3}
 echo "== in session: id=$(id -u) XDG_SESSION_ID=${XDG_SESSION_ID:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset}"
 loginctl show-session "${XDG_SESSION_ID:-self}" -p Id -p Service -p Type -p Class -p Scope -p Remote -p State
 cat /proc/self/cgroup
-python3 - "$here" "$logdir" <<'PY'
+tty || true
+[ -n "${ONLY_UNIT:-}" ] && echo "ONLY_UNIT set: no setsid agents in this session"
+[ -z "${ONLY_UNIT:-}" ] && python3 - "$here" "$logdir" <<'PY'
 import os, subprocess, sys
 here, logdir = sys.argv[1], sys.argv[2]
 for name, watch in (("setsid-survivor", "0"), ("setsid-watcher", "1")):

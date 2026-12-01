@@ -1,0 +1,808 @@
+=== host
++ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.4 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+  [rc=0]
++ uname -r
+6.18.58.1-microsoft-standard-WSL2
+  [rc=0]
++ systemctl --version
+systemd 255 (255.4-1ubuntu8.18)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+  [rc=0]
++ python3 -V
+Python 3.12.3
+  [rc=0]
++ ps -p 1 -o pid,comm
+    PID COMMAND
+      1 systemd
++ systemd-analyze cat-config systemd/logind.conf
+# /etc/systemd/logind.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it under the
+#  terms of the GNU Lesser General Public License as published by the Free
+#  Software Foundation; either version 2.1 of the License, or (at your option)
+#  any later version.
+#
+# Entries in this file show the compile time defaults. Local configuration
+# should be created by either modifying this file (or a copy of it placed in
+# /etc/ if the original file is shipped in /usr/), or by creating "drop-ins" in
+# the /etc/systemd/logind.conf.d/ directory. The latter is generally
+# recommended. Defaults can be restored by simply deleting the main
+# configuration file and all drop-ins located in /etc/.
+#
+# Use 'systemd-analyze cat-config systemd/logind.conf' to display the full config.
+#
+# See logind.conf(5) for details.
+
+[Login]
+#NAutoVTs=6
+#ReserveVT=6
+#KillUserProcesses=no
+#KillOnlyUsers=
+#KillExcludeUsers=root
+#InhibitDelayMaxSec=5
+#UserStopDelaySec=10
+#HandlePowerKey=poweroff
+#HandlePowerKeyLongPress=ignore
+#HandleRebootKey=reboot
+#HandleRebootKeyLongPress=poweroff
+#HandleSuspendKey=suspend
+#HandleSuspendKeyLongPress=hibernate
+#HandleHibernateKey=hibernate
+#HandleHibernateKeyLongPress=ignore
+#HandleLidSwitch=suspend
+#HandleLidSwitchExternalPower=suspend
+#HandleLidSwitchDocked=ignore
+#PowerKeyIgnoreInhibited=no
+#SuspendKeyIgnoreInhibited=no
+#HibernateKeyIgnoreInhibited=no
+#LidSwitchIgnoreInhibited=yes
+#RebootKeyIgnoreInhibited=no
+#HoldoffTimeoutSec=30s
+#IdleAction=ignore
+#IdleActionSec=30min
+#RuntimeDirectorySize=10%
+#RuntimeDirectoryInodesMax=
+#RemoveIPC=yes
+#InhibitorsMax=8192
+#SessionsMax=8192
+#StopIdleSessionSec=infinity
+
+# /usr/lib/systemd/logind.conf.d/unattended-upgrades-logind-maxdelay.conf
+[Login]
+# delay
+InhibitDelayMaxSec=30
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillUserProcesses
+b false
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillOnlyUsers
+as 0
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillExcludeUsers
+as 0
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager UserStopDelayUSec
+t 10000000
+  [rc=0]
++ grep -rn pam_systemd /etc/pam.d/
+/etc/pam.d/common-session:29:session	optional	pam_systemd.so 
+/etc/pam.d/runuser-l:4:-session	optional	pam_systemd.so
+  [rc=0]
+=== setup
++ useradd -m -s /bin/bash credleasetest
+  [rc=0]
++ loginctl show-user credleasetest -p Linger
+  [rc=1]
+=== peercred (in a login session of credleasetest)
+python 3.12.3, SO_PEERCRED=17
+[plain] dir mode=0o700 owner uid=1001
+[plain] socket mode=0o755
+[plain] server self          pid,uid,gid = (53090, 1001, 1001)
+[plain] server reads client  pid,uid,gid = (53101, 1001, 1001)
+[plain] client says it is    pid,uid,gid = (53101, 1001, 1001)
+[plain] client reads server  pid,uid,gid = (53090, 1001, 1001)
+[plain] fork() returned child pid       = 53101
+[plain] MATCH = True
+[mpc]   server reads client  pid,uid,gid = (53102, 1001, 1001)
+[mpc]   client says it is    pid,uid,gid = (53102, 1001, 1001)
+[mpc]   client reads server  pid,uid,gid = (53090, 1001, 1001) (server is (53090, 1001, 1001))
+[mpc]   MATCH = True
+[mpc]   socket left behind after close: False
+=== cross-user: uid nobody tries to reach credleasetest's socket
++ setpriv --reuid=nobody --regid=nogroup --clear-groups python3 /var/tmp/cred-lease-test/bin/peercred.py connect /run/user/1001/cred-peercred/agent.sock
+[cross] I am uid=65534; connecting to /run/user/1001/cred-peercred/agent.sock
+[cross] PermissionError: errno=13 Permission denied
+  [rc=0]
++ setpriv --reuid=nobody --regid=nogroup --clear-groups ls -ld /run/user/1001
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:55 /run/user/1001
+  [rc=0]
+[serve] listening on /run/user/1001/cred-peercred/agent.sock
+
+=================== scenario: exit-unit-only (15:55:56) mode=exit only_unit=1 tty=1
+session id: c8
++ loginctl show-session c8
+Id=c8
+Name=credleasetest
+Service=runuser-l
+Scope=session-c8.scope
+Leader=53217
+Type=tty
+Class=user
+State=active
+--- observe: inside session, before logout (15:55:58)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=53271 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c8 1001 credleasetest - pts/5 active no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=active
+Sessions=c8
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:55 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:55 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:55 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:55 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:55 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:55 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:55 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:55 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+session runner exited rc=0
++ cat session.out
+  | == in session: id=1001 XDG_SESSION_ID=c8 XDG_RUNTIME_DIR=/run/user/1001
+  | Id=c8
+  | Remote=no
+  | Service=runuser-l
+  | Scope=session-c8.scope
+  | Type=tty
+  | Class=user
+  | State=active
+  | 0::/user.slice/user-1001.slice/session-c8.scope
+  | /dev/pts/5
+  | ONLY_UNIT set: no setsid agents in this session
+  | Running as unit: cred-lease-test.service; invocation ID: aa0b9597d2b54a11bda5d34a9fad5533
+  | MainPID=53271
+  | ControlGroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
+  | ActiveState=active
+  | total 0
+  | drwx------ 6 credleasetest credleasetest 220 Dec  1 15:55 .
+  | drwxr-xr-x 5 root          root          100 Dec  1 15:55 ..
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 bus
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:55 cred-unit
+  | drwx------ 2 credleasetest credleasetest 160 Dec  1 15:55 gnupg
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 pk-debconf-socket
+  | drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:55 pulse
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 snapd-session-agent.socket
+  | drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:55 systemd
+  | lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:55 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+  | lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:55 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+  | == leaving session c8
+--- observe: +3 s after logout (15:56:04)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=53271 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:55 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:55 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:55 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:55 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:55 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:55 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:55 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:55 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:55 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +18 s after logout (UserStopDelaySec=10s elapsed) (15:56:19)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=53271 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
++ agent logs
+  | 15:55:57 unit pid=53271 start sid=53271 ppid=53220 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=49
+  | 15:56:02 unit pid=53271 alive
+  | 15:56:07 unit pid=53271 alive
+  | 15:56:11 unit pid=53271 got signal SIGTERM
+--- cleanup
+no leftover agent.py processes
+
+=================== scenario: exit (15:56:32) mode=exit only_unit=no tty=1
+session id: c9
++ loginctl show-session c9
+Id=c9
+Name=credleasetest
+Service=runuser-l
+Scope=session-c9.scope
+Leader=53580
+Type=tty
+Class=user
+State=active
+--- observe: inside session, before logout (15:56:34)
+setsid-survivor pid=53624 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+setsid-watcher pid=53625 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+unit pid=53627 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c9 1001 credleasetest - pts/5 active no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=active
+Sessions=c9
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+session runner exited rc=0
++ cat session.out
+  | == in session: id=1001 XDG_SESSION_ID=c9 XDG_RUNTIME_DIR=/run/user/1001
+  | Id=c9
+  | Remote=no
+  | Service=runuser-l
+  | Scope=session-c9.scope
+  | Type=tty
+  | Class=user
+  | State=active
+  | 0::/user.slice/user-1001.slice/session-c9.scope
+  | /dev/pts/5
+  | started setsid-survivor pid=53624
+  | started setsid-watcher pid=53625
+  | Running as unit: cred-lease-test.service; invocation ID: a5d132a877c54cd49cf3d983a6cf6acc
+  | MainPID=53627
+  | ControlGroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
+  | ActiveState=active
+  | total 0
+  | drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+  | drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+  | drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+  | drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+  | drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+  | lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+  | lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+  | == leaving session c9
+--- observe: +3 s after logout (15:56:39)
+setsid-survivor pid=53624 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+setsid-watcher pid=53625 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+unit pid=53627 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c9 1001 credleasetest - pts/5 closing no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=c9
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +18 s after logout (UserStopDelaySec=10s elapsed) (15:56:55)
+setsid-survivor pid=53624 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+setsid-watcher pid=53625 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+unit pid=53627 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c9 1001 credleasetest - pts/5 closing no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=c9
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +60 s after logout (15:57:37)
+setsid-survivor pid=53624 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+setsid-watcher pid=53625 ALIVE cgroup=/user.slice/user-1001.slice/session-c9.scope
+unit pid=53627 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c9 1001 credleasetest - pts/5 closing no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=c9
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- root now kills only the two setsid agents (the session's leftovers)
++ kill 53624
+  [rc=0]
++ kill 53625
+  [rc=0]
+--- observe: +3 s after the setsid agents are gone (15:57:40)
+setsid-survivor pid=53624 DEAD
+setsid-watcher pid=53625 DEAD
+unit pid=53627 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:56 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:56 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:56 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:56 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:56 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:56 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:56 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:56 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:56 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +18 s after the setsid agents are gone (15:57:55)
+setsid-survivor pid=53624 DEAD
+setsid-watcher pid=53625 DEAD
+unit pid=53627 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
++ agent logs
+  | 15:56:32 setsid-survivor pid=53624 start sid=53624 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-c9.scope sock=/run/user/1001/cred-setsid-survivor/agent.sock ino=49
+  | 15:56:32 setsid-watcher pid=53625 start sid=53625 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-c9.scope sock=/run/user/1001/cred-setsid-watcher/agent.sock ino=51
+  | 15:56:32 unit pid=53627 start sid=53627 ppid=53583 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=53
+  | 15:56:37 setsid-survivor pid=53624 alive
+  | 15:56:37 setsid-watcher pid=53625 alive
+  | 15:56:37 unit pid=53627 alive
+  | 15:56:42 setsid-survivor pid=53624 alive
+  | 15:56:42 setsid-watcher pid=53625 alive
+  | 15:56:42 unit pid=53627 alive
+  | 15:56:48 setsid-survivor pid=53624 alive
+  | 15:56:48 setsid-watcher pid=53625 alive
+  | 15:56:48 unit pid=53627 alive
+  | 15:56:53 setsid-survivor pid=53624 alive
+  | 15:56:53 setsid-watcher pid=53625 alive
+  | 15:56:53 unit pid=53627 alive
+  | 15:56:58 setsid-survivor pid=53624 alive
+  | 15:56:58 setsid-watcher pid=53625 alive
+  | 15:56:58 unit pid=53627 alive
+  | 15:57:03 setsid-survivor pid=53624 alive
+  | 15:57:03 setsid-watcher pid=53625 alive
+  | 15:57:03 unit pid=53627 alive
+  | 15:57:08 setsid-survivor pid=53624 alive
+  | 15:57:08 setsid-watcher pid=53625 alive
+  | 15:57:08 unit pid=53627 alive
+  | 15:57:13 setsid-survivor pid=53624 alive
+  | 15:57:13 setsid-watcher pid=53625 alive
+  | 15:57:13 unit pid=53627 alive
+  | 15:57:18 setsid-survivor pid=53624 alive
+  | 15:57:18 setsid-watcher pid=53625 alive
+  | 15:57:18 unit pid=53627 alive
+  | 15:57:23 setsid-survivor pid=53624 alive
+  | 15:57:23 setsid-watcher pid=53625 alive
+  | 15:57:23 unit pid=53627 alive
+  | 15:57:28 setsid-survivor pid=53624 alive
+  | 15:57:28 setsid-watcher pid=53625 alive
+  | 15:57:28 unit pid=53627 alive
+  | 15:57:33 setsid-survivor pid=53624 alive
+  | 15:57:33 setsid-watcher pid=53625 alive
+  | 15:57:33 unit pid=53627 alive
+  | 15:57:37 setsid-survivor pid=53624 got signal SIGTERM
+  | 15:57:37 setsid-watcher pid=53625 got signal SIGTERM
+  | 15:57:38 unit pid=53627 alive
+  | 15:57:43 unit pid=53627 alive
+  | 15:57:47 unit pid=53627 got signal SIGTERM
+--- cleanup
+no leftover agent.py processes
+
+=================== scenario: terminate (15:58:08) mode=terminate only_unit=no tty=1
+session id: c10
++ loginctl show-session c10
+Id=c10
+Name=credleasetest
+Service=runuser-l
+Scope=session-c10.scope
+Leader=54292
+Type=tty
+Class=user
+State=active
+--- observe: inside session, before logout (15:58:10)
+setsid-survivor pid=54336 ALIVE cgroup=/user.slice/user-1001.slice/session-c10.scope
+setsid-watcher pid=54337 ALIVE cgroup=/user.slice/user-1001.slice/session-c10.scope
+unit pid=54339 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c10 1001 credleasetest - pts/5 active no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=active
+Sessions=c10
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:58 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
++ loginctl terminate-session c10
+  [rc=0]
+session runner exited rc=143
++ cat session.out
+  | == in session: id=1001 XDG_SESSION_ID=c10 XDG_RUNTIME_DIR=/run/user/1001
+  | Id=c10
+  | Remote=no
+  | Service=runuser-l
+  | Scope=session-c10.scope
+  | Type=tty
+  | Class=user
+  | State=active
+  | 0::/user.slice/user-1001.slice/session-c10.scope
+  | /dev/pts/5
+  | started setsid-survivor pid=54336
+  | started setsid-watcher pid=54337
+  | Running as unit: cred-lease-test.service; invocation ID: bd6947e360a3486ba89211c8606474fc
+  | MainPID=54339
+  | ControlGroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
+  | ActiveState=active
+  | total 0
+  | drwx------ 8 credleasetest credleasetest 260 Dec  1 15:58 .
+  | drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-survivor
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-watcher
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+  | drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+  | drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+  | drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+  | lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+  | lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+  | 
+  | Session terminated, killing shell... ...killed.
+  | Terminated
+--- observe: +3 s after logout (15:58:15)
+setsid-survivor pid=54336 DEAD
+setsid-watcher pid=54337 DEAD
+unit pid=54339 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 8 credleasetest credleasetest 260 Dec  1 15:58 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-survivor
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-setsid-watcher
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +18 s after logout (UserStopDelaySec=10s elapsed) (15:58:30)
+setsid-survivor pid=54336 DEAD
+setsid-watcher pid=54337 DEAD
+unit pid=54339 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
++ agent logs
+  | 15:58:09 setsid-survivor pid=54336 start sid=54336 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-c10.scope sock=/run/user/1001/cred-setsid-survivor/agent.sock ino=49
+  | 15:58:09 setsid-watcher pid=54337 start sid=54337 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-c10.scope sock=/run/user/1001/cred-setsid-watcher/agent.sock ino=51
+  | 15:58:09 unit pid=54339 start sid=54339 ppid=54295 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=53
+  | 15:58:10 setsid-survivor pid=54336 got signal SIGHUP
+  | 15:58:10 setsid-watcher pid=54337 got signal SIGHUP
+  | 15:58:14 unit pid=54339 alive
+  | 15:58:19 unit pid=54339 alive
+  | 15:58:22 unit pid=54339 got signal SIGTERM
+--- cleanup
+no leftover agent.py processes
+
+=== linger on
++ loginctl enable-linger credleasetest
+  [rc=0]
+
+=================== scenario: linger (15:58:46) mode=exit only_unit=1 tty=1
+session id: c11
++ loginctl show-session c11
+Id=c11
+Name=credleasetest
+Service=runuser-l
+Scope=session-c11.scope
+Leader=54683
+Type=tty
+Class=user
+State=active
+--- observe: inside session, before logout (15:58:47)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=54697 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+c11 1001 credleasetest - pts/5 active no  -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=active
+Sessions=c11
+Linger=yes
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:58 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+session runner exited rc=0
++ cat session.out
+  | == in session: id=1001 XDG_SESSION_ID=c11 XDG_RUNTIME_DIR=/run/user/1001
+  | Id=c11
+  | Remote=no
+  | Service=runuser-l
+  | Scope=session-c11.scope
+  | Type=tty
+  | Class=user
+  | State=active
+  | 0::/user.slice/user-1001.slice/session-c11.scope
+  | /dev/pts/5
+  | ONLY_UNIT set: no setsid agents in this session
+  | Running as unit: cred-lease-test.service; invocation ID: b244ac7fba3b4bd1843931f7ea7b830e
+  | MainPID=54697
+  | ControlGroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
+  | ActiveState=active
+  | total 0
+  | drwx------ 6 credleasetest credleasetest 220 Dec  1 15:58 .
+  | drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+  | drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+  | drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+  | drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+  | srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+  | drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+  | lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+  | lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+  | == leaving session c11
+--- observe: +3 s after logout (15:58:53)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=54697 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=lingering
+Sessions=
+Linger=yes
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:58 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
+--- observe: +18 s after logout (UserStopDelaySec=10s elapsed) (15:59:08)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=54697 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=lingering
+Sessions=
+Linger=yes
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 6 credleasetest credleasetest 220 Dec  1 15:58 .
+drwxr-xr-x 5 root          root          100 Dec  1 15:58 ..
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 bus
+drwx------ 2 credleasetest credleasetest  60 Dec  1 15:58 cred-unit
+drwx------ 2 credleasetest credleasetest 160 Dec  1 15:58 gnupg
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 pk-debconf-socket
+drwxr-xr-x 2 credleasetest credleasetest  80 Dec  1 15:58 pulse
+srw-rw-rw- 1 credleasetest credleasetest   0 Dec  1 15:58 snapd-session-agent.socket
+drwxr-xr-x 8 credleasetest credleasetest 200 Dec  1 15:58 systemd
+lrwxrwxrwx 1 credleasetest credleasetest  31 Dec  1 15:58 wayland-0 -> /mnt/wslg/runtime-dir/wayland-0
+lrwxrwxrwx 1 credleasetest credleasetest  36 Dec  1 15:58 wayland-0.lock -> /mnt/wslg/runtime-dir/wayland-0.lock
++ agent logs
+  | 15:58:46 unit pid=54697 start sid=54697 ppid=54633 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=49
+  | 15:58:51 unit pid=54697 alive
+  | 15:58:56 unit pid=54697 alive
+  | 15:59:01 unit pid=54697 alive
+  | 15:59:06 unit pid=54697 alive
+
+=== linger off again (15:59:08)
++ loginctl disable-linger credleasetest
+  [rc=0]
+--- observe: +3 s after disable-linger (15:59:11)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=54697 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
+--- observe: +18 s after disable-linger (15:59:26)
+setsid-survivor pid=? DEAD
+setsid-watcher pid=? DEAD
+unit pid=54697 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
++ agent logs
+  | 15:58:46 unit pid=54697 start sid=54697 ppid=54633 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=49
+  | 15:58:51 unit pid=54697 alive
+  | 15:58:56 unit pid=54697 alive
+  | 15:59:01 unit pid=54697 alive
+  | 15:59:06 unit pid=54697 alive
+  | 15:59:08 unit pid=54697 got signal SIGTERM
+--- cleanup
+no leftover agent.py processes
++ loginctl show-user credleasetest -p Linger
+Linger=no
+  [rc=0]
++ ls /var/lib/systemd/linger
+=== teardown
++ loginctl terminate-user credleasetest
+  [rc=1]
++ userdel -r credleasetest
+userdel: credleasetest mail spool (/var/mail/credleasetest) not found
+  [rc=0]
++ rm -rf /var/tmp/cred-lease-test
+  [rc=0]
+=== done 15:59:40

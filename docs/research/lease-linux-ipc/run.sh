@@ -56,9 +56,19 @@ observe() { # logdir label
     echo "+ ls -la /run/user/$UID_"; ls -la "/run/user/$UID_" 2>&1
 }
 
-start_session() { # logdir hold -> runs in background, sets SPID
-    systemd-run --quiet --pipe --wait --collect --unit="cred-lease-login-$RANDOM" \
-        runuser -l "$U" -c "HOLD=$2 bash $base/bin/session.sh $1" > "$1/session.out" 2>&1 &
+start_session() { # logdir hold only_unit -> runs in background, sets SPID
+    # The runner is a transient system service, so it is in no session and
+    # pam_systemd opens a fresh one. With TTY=1 (default) `script` gives the
+    # session a pty, which makes it Type=tty, Class=user like an ssh login;
+    # TTY=0 is how run 1 was made (Class=background).
+    local inner="HOLD=$2 ONLY_UNIT=$3 bash $base/bin/session.sh $1"
+    if [ "${TTY:-1}" = 1 ]; then
+        systemd-run --quiet --pipe --wait --collect --unit="cred-lease-login-$RANDOM" \
+            script -qec "runuser -l $U -c '$inner'" /dev/null < /dev/null > "$1/session.out" 2>&1 &
+    else
+        systemd-run --quiet --pipe --wait --collect --unit="cred-lease-login-$RANDOM" \
+            runuser -l "$U" -c "$inner" > "$1/session.out" 2>&1 &
+    fi
     SPID=$!
 }
 
@@ -69,11 +79,11 @@ kill_leftovers() {
     sleep 1
 }
 
-scenario() { # name hold mode
-    local name=$1 hold=$2 mode=$3 log=$base/$1
+scenario() { # name hold mode [only_unit]
+    local name=$1 hold=$2 mode=$3 only=${4:-} log=$base/$1
     install -d -o "$U" -m 0755 "$log"
-    echo; echo "=================== scenario: $name ($(date +%T))"
-    start_session "$log" "$hold"
+    echo; echo "=================== scenario: $name ($(date +%T)) mode=$mode only_unit=${only:-no} tty=${TTY:-1}"
+    start_session "$log" "$hold" "$only"
     local sid=""
     for _ in $(seq 40); do
         sid=$(loginctl list-sessions --no-legend | awk -v u="$U" '$3==u {print $1}' | tail -1)
@@ -87,6 +97,13 @@ scenario() { # name hold mode
     echo "+ cat session.out"; sed 's/^/  | /' "$log/session.out"
     sleep 3;  observe "$log" "+3 s after logout"
     sleep 15; observe "$log" "+18 s after logout (UserStopDelaySec=10s elapsed)"
+    if [ "$mode" = exit ] && [ -z "$only" ]; then
+        sleep 42; observe "$log" "+60 s after logout"
+        echo "--- root now kills only the two setsid agents (the session's leftovers)"
+        for n in setsid-survivor setsid-watcher; do run kill "$(cat "$log/$n.pid")"; done
+        sleep 3;  observe "$log" "+3 s after the setsid agents are gone"
+        sleep 15; observe "$log" "+18 s after the setsid agents are gone"
+    fi
     echo "+ agent logs"; cat "$log"/*.log | sort | sed 's/^/  | /'
 }
 
@@ -102,6 +119,9 @@ run setpriv --reuid=nobody --regid=nogroup --clear-groups ls -ld "/run/user/$UID
 wait; cat "$log/serve.out"
 sleep 12
 
+scenario exit-unit-only 3 exit 1
+kill_leftovers
+sleep 12
 scenario exit 3 exit
 kill_leftovers
 sleep 12
@@ -112,7 +132,7 @@ sleep 12
 echo; echo "=== linger on"
 run loginctl enable-linger "$U"
 sleep 2
-scenario linger 3 exit
+scenario linger 3 exit 1
 echo; echo "=== linger off again ($(date +%T))"
 run loginctl disable-linger "$U"
 sleep 3;  observe "$base/linger" "+3 s after disable-linger"

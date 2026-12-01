@@ -1,0 +1,36 @@
+# Host facts, collected 2026-12-01 16:04 (after both runs).
+# Windows side:
++ wsl.exe -l -v
+  NAME              STATE           VERSION
+* Ubuntu            Running         2
+  docker-desktop    Running         2
+  archlinux         Stopped         2
+  ai-workspace      Stopped         2
+
+# Inside WSL Ubuntu, as root (wsl.exe -d Ubuntu -u root -- sh hostfacts.sh):
++ cat /etc/wsl.conf
+[boot]
+systemd=true
+
+[user]
+default=quest
+  [rc=0]
++ systemctl is-system-running
+running
+  [rc=0]
++ ps -p 1 -o pid,comm
+    PID COMMAND
+      1 systemd
+  [rc=0]
++ loginctl show-user quest -p Linger
+Linger=no
+  [rc=0]
++ ls -A /var/lib/systemd/linger
+  [rc=0]
++ getent passwd credleasetest
+  [rc=2]
++ ls -d /home/credleasetest /var/tmp/cred-lease-test /run/user/1001
+ls: cannot access '/home/credleasetest': No such file or directory
+ls: cannot access '/var/tmp/cred-lease-test': No such file or directory
+ls: cannot access '/run/user/1001': No such file or directory
+  [rc=2]

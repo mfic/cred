@@ -1,0 +1,72 @@
++ journalctl --since '2026-12-01 15:55:59' --until '2026-12-01 15:56:15' -o short-precise | grep ...   # run 2, exit-unit-only, session c8
+Dec 01 15:56:01.057950 NB-JaQu systemd[1]: session-c8.scope: Deactivated successfully.
+Dec 01 15:56:01.059363 NB-JaQu systemd-logind[178]: Session c8 logged out. Waiting for processes to exit.
+Dec 01 15:56:01.060888 NB-JaQu systemd-logind[178]: Removed session c8.
+Dec 01 15:56:11.204533 NB-JaQu systemd[1]: Stopping user@1001.service - User Manager for UID 1001...
+Dec 01 15:56:11.205137 NB-JaQu systemd[53220]: Stopping cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/exit-unit-only...
+Dec 01 15:56:11.209662 NB-JaQu systemd[53220]: cred-lease-test.service: Main process exited, code=exited, status=143/n/a
+Dec 01 15:56:11.209816 NB-JaQu systemd[53220]: cred-lease-test.service: Failed with result 'exit-code'.
+Dec 01 15:56:11.210064 NB-JaQu systemd[53220]: Stopped cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/exit-unit-only.
+Dec 01 15:56:11.264648 NB-JaQu systemd[1]: user@1001.service: Deactivated successfully.
+Dec 01 15:56:11.264914 NB-JaQu systemd[1]: Stopped user@1001.service - User Manager for UID 1001.
+Dec 01 15:56:11.267064 NB-JaQu systemd[1]: Stopping user-runtime-dir@1001.service - User Runtime Directory /run/user/1001...
+Dec 01 15:56:11.275613 NB-JaQu systemd[1]: mnt-wslg-run-user-1001.mount: Deactivated successfully.
+Dec 01 15:56:11.275700 NB-JaQu systemd[1]: run-user-1001.mount: Deactivated successfully.
+Dec 01 15:56:11.276664 NB-JaQu systemd[1]: user-runtime-dir@1001.service: Deactivated successfully.
+Dec 01 15:56:11.276883 NB-JaQu systemd[1]: Stopped user-runtime-dir@1001.service - User Runtime Directory /run/user/1001.
+
++ journalctl --since '2026-12-01 15:56:58' --until '2026-12-01 15:57:58' -o short-precise | grep ...   # run 2, exit with setsid agents, session c9
+Dec 01 15:57:37.370744 NB-JaQu systemd[1]: session-c9.scope: Deactivated successfully.
+Dec 01 15:57:37.371757 NB-JaQu systemd-logind[178]: Removed session c9.
+Dec 01 15:57:47.678591 NB-JaQu systemd[1]: Stopping user@1001.service - User Manager for UID 1001...
+Dec 01 15:57:47.679600 NB-JaQu systemd[53583]: Stopping cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/exit...
+Dec 01 15:57:47.684022 NB-JaQu systemd[53583]: cred-lease-test.service: Main process exited, code=exited, status=143/n/a
+Dec 01 15:57:47.684115 NB-JaQu systemd[53583]: cred-lease-test.service: Failed with result 'exit-code'.
+Dec 01 15:57:47.684272 NB-JaQu systemd[53583]: Stopped cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/exit.
+Dec 01 15:57:47.724324 NB-JaQu systemd[1]: user@1001.service: Deactivated successfully.
+Dec 01 15:57:47.724616 NB-JaQu systemd[1]: Stopped user@1001.service - User Manager for UID 1001.
+Dec 01 15:57:47.725986 NB-JaQu systemd[1]: Stopping user-runtime-dir@1001.service - User Runtime Directory /run/user/1001...
+Dec 01 15:57:47.732566 NB-JaQu systemd[1]: mnt-wslg-run-user-1001.mount: Deactivated successfully.
+Dec 01 15:57:47.732649 NB-JaQu systemd[1]: run-user-1001.mount: Deactivated successfully.
+Dec 01 15:57:47.733349 NB-JaQu systemd[1]: user-runtime-dir@1001.service: Deactivated successfully.
+Dec 01 15:57:47.733489 NB-JaQu systemd[1]: Stopped user-runtime-dir@1001.service - User Runtime Directory /run/user/1001.
+Dec 01 15:57:55.678883 NB-JaQu systemd[1]: Starting user-runtime-dir@1001.service - User Runtime Directory /run/user/1001...
+Dec 01 15:57:55.692069 NB-JaQu systemd[1]: Finished user-runtime-dir@1001.service - User Runtime Directory /run/user/1001.
+Dec 01 15:57:55.695021 NB-JaQu systemd[1]: Starting user@1001.service - User Manager for UID 1001...
+Dec 01 15:57:55.868479 NB-JaQu systemd[1]: Started user@1001.service - User Manager for UID 1001.
+
++ journalctl --since '2026-12-01 15:58:09' --until '2026-12-01 15:58:25' -o short-precise | grep ...   # run 2, terminate-session c10
+Dec 01 15:58:09.073645 NB-JaQu systemd[1]: Started user@1001.service - User Manager for UID 1001.
+Dec 01 15:58:09.074396 NB-JaQu systemd[1]: Started session-c10.scope - Session c10 of User credleasetest.
+Dec 01 15:58:09.154643 NB-JaQu systemd[54295]: Started cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/terminate.
+Dec 01 15:58:10.479625 NB-JaQu systemd[1]: Stopping session-c10.scope - Session c10 of User credleasetest...
+Dec 01 15:58:12.482286 NB-JaQu systemd[1]: session-c10.scope: Deactivated successfully.
+Dec 01 15:58:12.482476 NB-JaQu systemd[1]: Stopped session-c10.scope - Session c10 of User credleasetest.
+Dec 01 15:58:12.483687 NB-JaQu systemd-logind[178]: Removed session c10.
+Dec 01 15:58:22.858877 NB-JaQu systemd[1]: Stopping user@1001.service - User Manager for UID 1001...
+Dec 01 15:58:22.859734 NB-JaQu systemd[54295]: Stopping cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/terminate...
+Dec 01 15:58:22.865738 NB-JaQu systemd[54295]: cred-lease-test.service: Main process exited, code=exited, status=143/n/a
+Dec 01 15:58:22.865828 NB-JaQu systemd[54295]: cred-lease-test.service: Failed with result 'exit-code'.
+Dec 01 15:58:22.866141 NB-JaQu systemd[54295]: Stopped cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/terminate.
+Dec 01 15:58:22.940987 NB-JaQu systemd[1]: user@1001.service: Deactivated successfully.
+Dec 01 15:58:22.941278 NB-JaQu systemd[1]: Stopped user@1001.service - User Manager for UID 1001.
+Dec 01 15:58:22.943031 NB-JaQu systemd[1]: Stopping user-runtime-dir@1001.service - User Runtime Directory /run/user/1001...
+Dec 01 15:58:22.951354 NB-JaQu systemd[1]: mnt-wslg-run-user-1001.mount: Deactivated successfully.
+Dec 01 15:58:22.951437 NB-JaQu systemd[1]: run-user-1001.mount: Deactivated successfully.
+Dec 01 15:58:22.952198 NB-JaQu systemd[1]: user-runtime-dir@1001.service: Deactivated successfully.
+Dec 01 15:58:22.952360 NB-JaQu systemd[1]: Stopped user-runtime-dir@1001.service - User Runtime Directory /run/user/1001.
+
++ journalctl --since '2026-12-01 15:59:07' --until '2026-12-01 15:59:12' -o short-precise | grep ...   # run 2, disable-linger
+Dec 01 15:59:08.384469 NB-JaQu systemd[1]: Stopping user@1001.service - User Manager for UID 1001...
+Dec 01 15:59:08.386232 NB-JaQu systemd[54633]: Stopping cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/linger...
+Dec 01 15:59:08.390769 NB-JaQu systemd[54633]: cred-lease-test.service: Main process exited, code=exited, status=143/n/a
+Dec 01 15:59:08.390837 NB-JaQu systemd[54633]: cred-lease-test.service: Failed with result 'exit-code'.
+Dec 01 15:59:08.391047 NB-JaQu systemd[54633]: Stopped cred-lease-test.service - /usr/bin/python3 /var/tmp/cred-lease-test/bin/agent.py unit /var/tmp/cred-lease-test/linger.
+Dec 01 15:59:08.463933 NB-JaQu systemd[1]: user@1001.service: Deactivated successfully.
+Dec 01 15:59:08.464178 NB-JaQu systemd[1]: Stopped user@1001.service - User Manager for UID 1001.
+Dec 01 15:59:08.465961 NB-JaQu systemd[1]: Stopping user-runtime-dir@1001.service - User Runtime Directory /run/user/1001...
+Dec 01 15:59:08.471915 NB-JaQu systemd[1]: mnt-wslg-run-user-1001.mount: Deactivated successfully.
+Dec 01 15:59:08.471987 NB-JaQu systemd[1]: run-user-1001.mount: Deactivated successfully.
+Dec 01 15:59:08.472738 NB-JaQu systemd[1]: user-runtime-dir@1001.service: Deactivated successfully.
+Dec 01 15:59:08.472871 NB-JaQu systemd[1]: Stopped user-runtime-dir@1001.service - User Runtime Directory /run/user/1001.
+
