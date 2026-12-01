@@ -1,0 +1,24 @@
+{"agent": {"user": "<me>", "elevated": 0, "integrity": "S-1-16-8192"}, "pipe": "cred-agent-pstest-2548", "sddl_readback": "O:<me>D:P(A;;FA;;;<me>)", "python": "3.14.0"}
+{"t": "15:35:50", "client_pid": 50628, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:35:52", "client_pid": 27632, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "create", "received_match": {"tok": true, "bin": true, "big": true}}
+{"t": "15:35:53", "client_pid": 49744, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "chunked": 100000, "sent_raw": 700276}
+{"t": "15:35:54", "client_pid": 33732, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "short_by": 1000, "sent_raw": 699276}
+{"t": "15:35:55", "client_pid": 46924, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "refused": "version 2"}
+{"t": "15:35:56", "client_pid": 50372, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:35:57", "client_pid": 49964, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:35:58", "client_pid": 1552, "open_thread_token_error": 1347, "same_user": false, "op": "read", "refused": "identity"}
+{"t": "15:35:59", "client_pid": 35344, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:36:00", "client_pid": 43516, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"error": "OSError('write failed err 232')"}
+{"t": "15:36:02", "client_pid": 7764, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:36:03", "client_pid": 48916, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "create", "received_match": {"tok": true, "bin": true, "big": true}}
+{"t": "15:36:04", "client_pid": 6628, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "chunked": 100000, "sent_raw": 700276}
+{"t": "15:36:06", "client_pid": 50940, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "short_by": 1000, "sent_raw": 699276}
+{"t": "15:36:07", "client_pid": 35800, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "refused": "version 2"}
+{"t": "15:36:08", "client_pid": 44228, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:36:09", "client_pid": 24192, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:36:10", "client_pid": 51412, "open_thread_token_error": 1347, "same_user": false, "op": "read", "refused": "identity"}
+{"t": "15:36:11", "client_pid": 42640, "level": "Impersonation", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:36:12", "client_pid": 51952, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}
+{"error": "OSError('write failed err 232')"}
+{"t": "15:36:14", "client_pid": 51276, "level": "Identification", "user": "<me>", "elevated": 0, "integrity": "S-1-16-8192", "same_user": true, "op": "read", "sent_raw": 700276}

@@ -1,0 +1,4 @@
+{"agent": {"user": "<me>", "elevated": 0, "integrity": "S-1-16-8192"}, "pipe": "cred-agent-pstest-elev", "sddl_readback": "O:<me>D:P(A;;FA;;;<me>)", "python": "3.14.0"}
+{"t": "15:32:33", "client_pid": 32932, "level": "Identification", "user": "<me>", "elevated": 1, "integrity": "S-1-16-12288", "same_user": true, "op": "read", "sent_raw": 700276}
+{"t": "15:32:34", "client_pid": 52080, "level": "Identification", "user": "<me>", "elevated": 1, "integrity": "S-1-16-12288", "same_user": true, "op": "read", "sent_raw": 700276}
+{"error": "EOFError('short read: 0 of 4 (err 109)')"}
