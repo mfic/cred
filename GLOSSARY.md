@@ -5,7 +5,7 @@ Per-repository encrypted credentials: an age-encrypted store committed with the 
 ## Language
 
 **Lease**:
-A time-limited grant to read a fixed set of named secrets, each carried with its own description, without their source being unlocked, ending at expiry or on revocation. Ending a lease stops cred serving the secret and destroys every copy cred made; it does not invalidate the secret at the service that issued it.
+A time-limited grant to read a fixed set of named secrets, each carried with its own description, without their source being unlocked, ending at expiry or on revocation. Ending a lease stops cred serving the secret and destroys the lease agent's copy; it does not invalidate the secret at the service that issued it.
 _Avoid_: temporary entry, temporary secret, expiring credential, token
 
 **Lease agent**:
