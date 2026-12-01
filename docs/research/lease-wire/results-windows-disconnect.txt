@@ -1,0 +1,21 @@
+# 2026-12-01T10:34:00Z Python 3.14.0 AMD64 on Windows 10.0.26200, IsUserAnAdmin=0; Event.wait(0.005) median 15.35 ms, max 16.12 ms
+# calling DisconnectNamedPipe with the worker blocked in WriteFile
+Timeout (0:00:10)!
+Thread 0x00008594 (most recent call first):
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 369 in wait
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 669 in wait
+  File "C:\Users\quest\AppData\Local\Temp\claude\f1be3a5e4ee51954\e61b8614-a5d3-464f-9cde-f6314ae8f6c2\scratchpad\lease-wire-wt\docs\research\lease-wire\cancel_probe.py", line 77 in client
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1023 in run
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1081 in _bootstrap_inner
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1043 in _bootstrap
+
+Thread 0x0000865c (most recent call first):
+  File "C:\Users\quest\AppData\Local\Temp\claude\f1be3a5e4ee51954\e61b8614-a5d3-464f-9cde-f6314ae8f6c2\scratchpad\lease-wire-wt\docs\research\lease-wire\cancel_probe.py", line 56 in worker
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1023 in run
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1081 in _bootstrap_inner
+  File "C:\Users\quest\AppData\Local\Python\pythoncore-3.14-64\Lib\threading.py", line 1043 in _bootstrap
+
+Thread 0x00008c2c (most recent call first):
+  File "C:\Users\quest\AppData\Local\Temp\claude\f1be3a5e4ee51954\e61b8614-a5d3-464f-9cde-f6314ae8f6c2\scratchpad\lease-wire-wt\docs\research\lease-wire\cancel_probe.py", line 120 in run
+  File "C:\Users\quest\AppData\Local\Temp\claude\f1be3a5e4ee51954\e61b8614-a5d3-464f-9cde-f6314ae8f6c2\scratchpad\lease-wire-wt\docs\research\lease-wire\cancel_probe.py", line 138 in summarise
+  File "C:\Users\quest\AppData\Local\Temp\claude\f1be3a5e4ee51954\e61b8614-a5d3-464f-9cde-f6314ae8f6c2\scratchpad\lease-wire-wt\docs\research\lease-wire\cancel_probe.py", line 167 in <module>

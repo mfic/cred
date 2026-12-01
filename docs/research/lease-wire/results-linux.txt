@@ -1,0 +1,15 @@
+# 2026-12-01T10:34:15Z Python 3.12.3 x86_64 kernel 6.18.58.1-microsoft-standard-WSL2 memlock 65536KiB uid 1000 PRETTY_NAME="Ubuntu 24.04.4 LTS"
+## scan, default
+{"dev_mode": false, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 90.8, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [1, 1], "client_rc": 0}
+{"dev_mode": false, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 95.0, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [1, 1], "client_rc": 0}
+{"dev_mode": false, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 86.1, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [1, 1], "client_rc": 0}
+## scan, -X dev (stdout only; stderr in results-linux-xdev-stderr.txt)
+{"dev_mode": true, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 79.9, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [0, 0], "client_rc": 0}
+{"dev_mode": true, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 138.7, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [0, 0], "client_rc": 0}
+{"dev_mode": true, "len": 343, "holds": true, "after_load": [0, 0], "reads": 2000, "us_per_read": 85.3, "after_serve": [0, 0], "after_zero": [0, 0], "control_bytes_live": [1, 1], "control_bytes_freed": [0, 0], "client_rc": 0}
+## cancel
+{"case": "write-blocked", "n": 5, "stuck": 0, "client_zero_bytes_total": 0, "errors": {"BrokenPipeError": 5}, "ms_median": 0.22, "ms_max": 0.25, "got_max": 219264, "all_prefix_ok": true}
+{"case": "read-blocked", "n": 5, "stuck": 0, "client_zero_bytes_total": 0, "errors": {"EOFError": 5}, "ms_median": 0.19, "ms_max": 0.29, "got_max": 0, "all_prefix_ok": true}
+{"case": "write-race", "n": 200, "stuck": 0, "client_zero_bytes_total": 0, "errors": {"BrokenPipeError": 200}, "ms_median": 0.14, "ms_max": 1.31, "got_max": 255808, "all_prefix_ok": true}
+{"case": "read-race", "n": 200, "stuck": 0, "client_zero_bytes_total": 0, "errors": {"EOFError": 200}, "ms_median": 0.13, "ms_max": 0.39, "got_max": 0, "all_prefix_ok": true}
+{"case": "write-blocked-WRONG-ORDER", "n": 5, "stuck": 0, "client_zero_bytes_total": 19838656, "errors": {"none": 5}, "ms_median": 0.06, "ms_max": 0.06, "got_max": 4194304, "all_prefix_ok": false}

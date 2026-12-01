@@ -1,0 +1,18 @@
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=3, family=1, type=1, proto=0, laddr=/tmp/tmpbnv6cdlz/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=5, family=1, type=1, proto=0, laddr=/tmp/tmpbnv6cdlz/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=3, family=1, type=1, proto=0, laddr=/tmp/tmpdhwgqwb0/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=5, family=1, type=1, proto=0, laddr=/tmp/tmpdhwgqwb0/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=3, family=1, type=1, proto=0, laddr=/tmp/tmpmaw4lg1n/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/c/Users/quest/AppData/Local/Temp/claude/f1be3a5e4ee51954/e61b8614-a5d3-464f-9cde-f6314ae8f6c2/scratchpad/lease-wire-wt/docs/research/lease-wire/linux_probe.py:233: ResourceWarning: unclosed <socket.socket fd=5, family=1, type=1, proto=0, laddr=/tmp/tmpmaw4lg1n/s>
+  scan_mode()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
