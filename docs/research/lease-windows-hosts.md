@@ -61,7 +61,7 @@ job-object state of the host and the agent.
 | Task Scheduler, task finishes | ok | **fails, winerror 5** | **yes** | own job of launcher and agent: `0x0` (no limit flags); both are also members of the `0x1800` job |
 | Task Scheduler, `schtasks /End` while launcher runs | ok | **fails, winerror 5** | **yes** | same |
 | Windows Terminal, window close, launcher exited / still running | ok | ok | **yes** / **yes** (launcher killed) | launcher: `0x1800` |
-| Windows Terminal, before the human run | WT, OpenConsole and WT's shells: `IsProcessInJob` true; all are members of the `0x1800` job; no job held by WT or OpenConsole |
+| Windows Terminal, before the human run | - | - | - | WT, OpenConsole and WT's shells: `IsProcessInJob` true; all are members of the `0x1800` job; no job held by WT or OpenConsole |
 | VS Code *Kill Terminal*, launcher exited / still running | ok | ok | **yes** / **yes** (launcher killed) | launcher: `0x800` BREAKAWAY_OK; plain child `0x800`, breakaway child `0x1800` |
 | VS Code, before the human run | - | - | - | no integrated terminal was open; Code.exe processes hold several kill-on-close jobs (below) |
 | Win32-OpenSSH, session ends normally | ok | ok | plain: **no**; breakaway: **yes** | launcher, plain child: per-session `0x2800` BREAKAWAY_OK\|KILL_ON_JOB_CLOSE, session 0 |
