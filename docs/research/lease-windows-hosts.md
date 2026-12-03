@@ -32,13 +32,23 @@ job-object state of the host and the agent.
   their launcher was alive. Once the launcher had exited, `TaskStop` left both
   alive. This matches #16's `taskkill /T` finding. `claude.exe` does hold a
   kill-on-close job (`0x3c00`), but the agent was not a member of it.
-- **Windows Terminal, VS Code's integrated terminal and Win32-OpenSSH:
-  survival is unmeasured.** Closing a WT tab or a VS Code terminal needs a
-  human. `sshd` is stopped on this machine. Starting it changes the machine's
-  state, so it was not attempted. It normally needs elevation, but that was
-  not tested.
-  For WT only the job state was read from outside, and it carries no
-  `KILL_ON_JOB_CLOSE`. See the checklist below.
+- **Win32-OpenSSH kills a plain detached agent; breakaway saves it.**
+  (Human run, 2026-12-03, below.) `sshd` puts each session's command in a
+  `0x2800` job (`BREAKAWAY_OK | KILL_ON_JOB_CLOSE`), in session 0. The plain
+  detached child died when the session ended; the
+  `CREATE_BREAKAWAY_FROM_JOB` child survived. When the *client* dropped
+  while the launcher was still running, the remote tree (`cmd`, launcher,
+  plain child) lived on until the launcher exited, and then the plain child
+  died. So the breakaway-first spawn is required, not optional.
+- **Windows Terminal and VS Code's integrated terminal: the agent survives.**
+  Closing the WT window and VS Code's *Kill Terminal* killed a launcher that
+  was still running, but every child survived, with and without breakaway.
+  Neither host put the launcher in a kill-on-close job (WT: `0x1800`;
+  VS Code: `0x800` `BREAKAWAY_OK`).
+- **Still unmeasured:** Claude Code itself exiting, Task Scheduler
+  `ExecutionTimeLimit` expiry, non-interactive and elevated tasks, a WT
+  *single tab* close in isolation (the run closed the whole window), and
+  every machine but this one.
 
 ## Summary table
 
@@ -50,9 +60,13 @@ job-object state of the host and the agent.
 | Claude Code itself exiting | - | - | *unverified* | agent not in `claude.exe`'s kill-on-close job (observed, duplicable jobs only); exit not tested |
 | Task Scheduler, task finishes | ok | **fails, winerror 5** | **yes** | own job of launcher and agent: `0x0` (no limit flags); both are also members of the `0x1800` job |
 | Task Scheduler, `schtasks /End` while launcher runs | ok | **fails, winerror 5** | **yes** | same |
-| Windows Terminal (tab/window close) | *unverified* | *unverified* | *unverified* | WT, OpenConsole and WT's shells: `IsProcessInJob` true; all are members of the `0x1800` job; no job held by WT or OpenConsole |
-| VS Code integrated terminal | *unverified* | *unverified* | *unverified* | no integrated terminal was open; Code.exe processes hold several kill-on-close jobs (below) |
-| Win32-OpenSSH session | not run | not run | not run | `sshd` stopped (StartType Manual); `ssh localhost` → connection refused |
+| Windows Terminal, window close, launcher exited / still running | ok | ok | **yes** / **yes** (launcher killed) | launcher: `0x1800` |
+| Windows Terminal, before the human run | WT, OpenConsole and WT's shells: `IsProcessInJob` true; all are members of the `0x1800` job; no job held by WT or OpenConsole |
+| VS Code *Kill Terminal*, launcher exited / still running | ok | ok | **yes** / **yes** (launcher killed) | launcher: `0x800` BREAKAWAY_OK; plain child `0x800`, breakaway child `0x1800` |
+| VS Code, before the human run | - | - | - | no integrated terminal was open; Code.exe processes hold several kill-on-close jobs (below) |
+| Win32-OpenSSH, session ends normally | ok | ok | plain: **no**; breakaway: **yes** | launcher, plain child: per-session `0x2800` BREAKAWAY_OK\|KILL_ON_JOB_CLOSE, session 0 |
+| Win32-OpenSSH, client drops while launcher runs | ok | ok | plain: **no**, once the launcher exited; breakaway: **yes** | same |
+| Win32-OpenSSH, before the human run | not run | not run | not run | `sshd` stopped (StartType Manual); `ssh localhost` → connection refused |
 
 ## Setup and method
 
@@ -270,6 +284,47 @@ unverified.
 (`evidence/ssh.txt`). Starting `sshd` changes the machine's state, so it was
 not attempted and was left to the checklist. That it needs elevation is
 assumed, not tested.
+
+## Human run, 2026-12-03
+
+The human ran the checklist cases WT-1/WT-2 (by closing the whole WT window),
+VS-1, VS-2 and SSH-1 on the same workstation, non-elevated, with `sshd`
+started elevated. The agent ran every `check`. Raw: redacted launch and
+child job state in `evidence/human-run-2026-12-03.json` (job member lists
+dropped except for the SSH jobs), check output and timeline in
+`evidence/human-run-2026-12-03.check.txt`. **[observed]** unless marked.
+
+- **Windows Terminal.** The first close did not happen: both tab shells were
+  still alive at the first check, so that check is discarded. The human then
+  closed the WT window: `WindowsTerminal.exe`, both `pwsh` tabs, and the
+  launcher still in its 600 s wait were all gone. All four children were
+  alive. Launcher and children are in the `0x1800` session job.
+- **VS Code.** After *Kill Terminal* the `pwsh` shells and both launchers
+  were gone, including the one still waiting. All four children were alive.
+  The launcher's job is `0x800` (`BREAKAWAY_OK` only; 89-90 members,
+  including `Code.exe` and `explorer.exe`). The plain child stayed in it; the
+  breakaway child landed in the `0x1800` session job.
+- **OpenSSH.** Both logins were password logins to `127.0.0.1`. The
+  session's `cmd.exe` and the launcher run in **session 0** in a per-session
+  job `0x2800` (`BREAKAWAY_OK | KILL_ON_JOB_CLOSE`; members `cmd.exe`,
+  `conhost.exe`, `python.exe`). No `SILENT_BREAKAWAY_OK`, so a plain
+  detached child stays in it.
+  - *Session ends normally* (`ssh localhost "… launch"`, launcher exits at
+    once): the plain child was dead at the first check; the breakaway child
+    was alive.
+  - *Client drops while the launcher runs* (Ctrl+C at 14:38:01, logged as
+    "disconnected by user"): the per-connection `sshd` process exited, but
+    `cmd`, `conhost`, the launcher and *both* children were still alive at
+    14:38:26. By 14:44:25, after the launcher's wait ended (about 14:43:15),
+    `cmd`, `conhost` and the launcher were gone, and the plain child was
+    dead; the breakaway child was alive. *Inference:* the job is closed when
+    the session's command exits, not when the client drops. The holder of
+    the job handle was not visible to a non-admin probe, and the exact moment
+    of death between 14:38:26 and 14:44:25 was not observed.
+- **Not tested:** an agent started over SSH runs in session 0 under a
+  network logon. Whether a client in the interactive session can reach its
+  pipe (the DACL is per-SID, so probably yes), and whether it outlives the
+  user's interactive logoff, were not measured.
 
 ## Cleanup
 

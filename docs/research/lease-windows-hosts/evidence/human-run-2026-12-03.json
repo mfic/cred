@@ -1,0 +1,266 @@
+{
+ "wt-tab": {
+  "launcher": {
+   "pid": 66412,
+   "ancestry": "python.exe(66412) <- pwsh.exe(64812) <- WindowsTerminal.exe(66264) <- explorer.exe(32696) <- <exited>(33772)",
+   "in_job": true,
+   "session": 1
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK",
+   "SILENT_BREAKAWAY_OK"
+  ],
+  "launcher_job_member_count": 268,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 18836,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 64980,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "wt-tab-breakaway": {
+    "pid": 64980,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "wt-tab-detached": {
+    "pid": 18836,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   }
+  }
+ },
+ "wt-stay": {
+  "launcher": {
+   "pid": 65856,
+   "ancestry": "python.exe(65856) <- pwsh.exe(3532) <- WindowsTerminal.exe(66264) <- explorer.exe(32696) <- <exited>(33772)",
+   "in_job": true,
+   "session": 1
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK",
+   "SILENT_BREAKAWAY_OK"
+  ],
+  "launcher_job_member_count": 273,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 62964,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 44544,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "wt-stay-breakaway": {
+    "pid": 44544,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "wt-stay-detached": {
+    "pid": 62964,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   }
+  }
+ },
+ "vscode": {
+  "launcher": {
+   "pid": 66764,
+   "ancestry": "python.exe(66764) <- pwsh.exe(54760) <- Code.exe(26756) <- Code.exe(64008) <- explorer.exe(32696) <- <exited>(33772)",
+   "in_job": true,
+   "session": 1
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK"
+  ],
+  "launcher_job_member_count": 89,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 66952,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 66984,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "vscode-breakaway": {
+    "pid": 66984,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "vscode-detached": {
+    "pid": 66952,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK"
+    ]
+   }
+  }
+ },
+ "vscode-stay": {
+  "launcher": {
+   "pid": 65108,
+   "ancestry": "python.exe(65108) <- pwsh.exe(67288) <- Code.exe(26756) <- Code.exe(64008) <- explorer.exe(32696) <- <exited>(33772)",
+   "in_job": true,
+   "session": 1
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK"
+  ],
+  "launcher_job_member_count": 90,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 31832,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 54340,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "vscode-stay-breakaway": {
+    "pid": 54340,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "vscode-stay-detached": {
+    "pid": 31832,
+    "session": 1,
+    "job_flags": [
+     "BREAKAWAY_OK"
+    ]
+   }
+  }
+ },
+ "ssh": {
+  "launcher": {
+   "pid": 39080,
+   "ancestry": "python.exe(39080) <- cmd.exe(49572) <- sshd.exe(67400) <- sshd.exe(39616) <- sshd.exe(58916) <- services.exe(1640) <- wininit.exe(1528) <- <exited>(1428)",
+   "in_job": true,
+   "session": 0
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK",
+   "KILL_ON_JOB_CLOSE"
+  ],
+  "launcher_job_member_count": 3,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 67360,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 35772,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "ssh-breakaway": {
+    "pid": 35772,
+    "session": 0,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "ssh-detached": {
+    "pid": 67360,
+    "session": 0,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "KILL_ON_JOB_CLOSE"
+    ]
+   }
+  },
+  "launcher_job_member_exes": [
+   "cmd.exe",
+   "conhost.exe",
+   "python.exe"
+  ]
+ },
+ "ssh-stay": {
+  "launcher": {
+   "pid": 43108,
+   "ancestry": "python.exe(43108) <- cmd.exe(49472) <- sshd.exe(15028) <- sshd.exe(66396) <- sshd.exe(58916) <- services.exe(1640) <- wininit.exe(1528) <- <exited>(1428)",
+   "in_job": true,
+   "session": 0
+  },
+  "launcher_job_flags": [
+   "BREAKAWAY_OK",
+   "KILL_ON_JOB_CLOSE"
+  ],
+  "launcher_job_member_count": 3,
+  "spawns": {
+   "detached": {
+    "ok": true,
+    "pid": 50012,
+    "flags": "0x208"
+   },
+   "breakaway": {
+    "ok": true,
+    "pid": 65920,
+    "flags": "0x1000208"
+   }
+  },
+  "children": {
+   "ssh-stay-breakaway": {
+    "pid": 65920,
+    "session": 0,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "SILENT_BREAKAWAY_OK"
+    ]
+   },
+   "ssh-stay-detached": {
+    "pid": 50012,
+    "session": 0,
+    "job_flags": [
+     "BREAKAWAY_OK",
+     "KILL_ON_JOB_CLOSE"
+    ]
+   }
+  },
+  "launcher_job_member_exes": [
+   "cmd.exe",
+   "conhost.exe",
+   "python.exe"
+  ]
+ }
+}

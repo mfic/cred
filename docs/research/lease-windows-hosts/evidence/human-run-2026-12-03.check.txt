@@ -1,0 +1,32 @@
+# probe.py check, run by the agent after the human closed each host. Times are local (+0100), 2026-12-03.
+# Launch times: wt-tab 14:29:43, wt-stay 14:30:23, vscode 14:30:59, vscode-stay 14:31:32, ssh 14:33:00, ssh-stay 14:33:15.
+
+## 14:33:31 (first check)
+wt-tab, wt-stay: all alive, but the tab shells pwsh(64812), pwsh(3532) and WindowsTerminal(66264) were still alive: tabs not yet closed -> not a valid result.
+vscode-breakaway                         pid=66984  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+vscode-detached                          pid=66952  alive=True  in_job=True  flags=['BREAKAWAY_OK']
+vscode-stay-breakaway                    pid=54340  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+vscode-stay-detached                     pid=31832  alive=True  in_job=True  flags=['BREAKAWAY_OK']
+  (launchers 66764, 65108 and their pwsh 54760, 67288: gone at 14:33:59; 65108 was in --stay 600, so it was killed)
+ssh-breakaway                            pid=35772  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+ssh-detached                             pid=67360  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'KILL_ON_JOB_CLOSE']
+ssh-stay: session still connected at this point (ssh.exe 62948 -> sshd 15028 -> cmd 49472 -> python 43108) -> not yet a result.
+
+## 14:38:26 (after the human closed the WT window and pressed Ctrl+C in the ssh-stay client)
+WindowsTerminal(66264), pwsh(64812), pwsh(3532), launcher python(65856, was in --stay 600): all gone.
+wt-tab-breakaway                         pid=64980  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+wt-tab-detached                          pid=18836  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+wt-stay-breakaway                        pid=44544  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+wt-stay-detached                         pid=62964  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+OpenSSH/Operational: 14:38:01 "Received disconnect from 127.0.0.1 port 35472:11: disconnected by user".
+sshd session process 15028 and client ssh.exe 62948: gone. Still alive: cmd.exe(49472), conhost.exe(40152), launcher python(43108).
+ssh-stay-breakaway                       pid=65920  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+ssh-stay-detached                        pid=50012  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'KILL_ON_JOB_CLOSE']
+probe.py jobs 43108 50012: "no job whose handle this user can duplicate contains it".
+
+## 14:44:25 (launcher 43108's --stay 600 ended at about 14:43:15)
+cmd.exe(49472), conhost.exe(40152), python(43108): gone.
+ssh-stay-breakaway                       pid=65920  alive=True  in_job=True  flags=['BREAKAWAY_OK', 'SILENT_BREAKAWAY_OK']
+ssh-stay-detached                        pid=50012  alive=False  in_job=True  flags=['BREAKAWAY_OK', 'KILL_ON_JOB_CLOSE']
+
+## Cleanup 14:45: probe.py cleanup on all six directories; every child reported alive=False afterwards.
