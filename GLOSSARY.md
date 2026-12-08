@@ -19,3 +19,11 @@ _Avoid_: lease token, session key
 **Lease id**:
 The short, non-secret name for one live lease, used to inspect and revoke it but never to read from it. Unlike the lease handle, it carries no authority over the leased values and may be printed freely.
 _Avoid_: lease name, lease handle, slug
+
+**Provider**:
+The encryption that seals and opens a cred store as a whole. It decides how the store is protected, never where a secret's value comes from.
+_Avoid_: backend, source, module
+
+**Source**:
+The place a secret's value lives and must be unlocked from: a cred store, 1Password, HashiCorp Vault, KeePass, or a person typing it in. A lease is filled from sources so that they need not stay unlocked.
+_Avoid_: provider, backend, module
