@@ -1,0 +1,288 @@
+=== host
++ cat /etc/os-release
+NAME="Omarchy"
+PRETTY_NAME="Omarchy"
+ID=omarchy
+ID_LIKE=arch
+BUILD_ID="4.6.0"
+VERSION_ID="4.6.0"
+ANSI_COLOR="38;2;158;206;106"
+HOME_URL="https://omarchy.org/"
+DOCUMENTATION_URL="https://learn.omacom.io/2/the-omarchy-manual"
+SUPPORT_URL="https://discord.gg/tXFUdasqhY"
+BUG_REPORT_URL="https://github.com/omacom/omarchy/issues"
+LOGO=omarchy
+  [rc=0]
++ uname -r
+7.2.5-3-omarchy
+  [rc=0]
++ systemctl --version
+systemd 262 (262.2-1-arch)
++PAM +AUDIT -SELINUX +APPARMOR -IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF +XKBCOMMON +UTMP +LIBARCHIVE
+  [rc=0]
++ python3 -V
+Python 3.14.10
+  [rc=0]
++ ps -p 1 -o pid,comm
+    PID COMMAND
+      1 systemd
++ systemd-analyze cat-config systemd/logind.conf
+# /etc/systemd/logind.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it under the
+#  terms of the GNU Lesser General Public License as published by the Free
+#  Software Foundation; either version 2.1 of the License, or (at your option)
+#  any later version.
+#
+# Entries in this file show the compile time defaults. Local configuration
+# should be created by either modifying this file (or a copy of it placed in
+# /etc/ if the original file is shipped in /usr/), or by creating "drop-ins" in
+# the /etc/systemd/logind.conf.d/ directory. The latter is generally
+# recommended. Defaults can be restored by simply deleting the main
+# configuration file and all drop-ins located in /etc/.
+#
+# Use 'systemd-analyze cat-config systemd/logind.conf' to display the full config.
+#
+# See logind.conf(5) for details.
+
+[Login]
+#NAutoVTs=6
+#ReserveVT=6
+#KillUserProcesses=no
+#KillOnlyUsers=
+#KillExcludeUsers=root
+#InhibitDelayMaxSec=5
+#UserStopDelaySec=10
+#SleepOperation=suspend-then-hibernate suspend
+HandlePowerKey=ignore
+#HandlePowerKeyLongPress=ignore
+#HandleRebootKey=reboot
+#HandleRebootKeyLongPress=poweroff
+#HandleSuspendKey=suspend
+#HandleSuspendKeyLongPress=hibernate
+#HandleHibernateKey=hibernate
+#HandleHibernateKeyLongPress=ignore
+#HandleLidSwitch=suspend
+#HandleLidSwitchExternalPower=suspend
+#HandleLidSwitchDocked=ignore
+#HandleSecureAttentionKey=secure-attention-key
+#PowerKeyIgnoreInhibited=no
+#SuspendKeyIgnoreInhibited=no
+#HibernateKeyIgnoreInhibited=no
+#LidSwitchIgnoreInhibited=yes
+#RebootKeyIgnoreInhibited=no
+#HoldoffTimeoutSec=30s
+#IdleAction=ignore
+#IdleActionSec=30min
+#RuntimeDirectorySize=10%
+#RuntimeDirectoryInodesMax=
+#RemoveIPC=yes
+#InhibitorsMax=8192
+#SessionsMax=8192
+#StopIdleSessionSec=infinity
+#DesignatedMaintenanceTime=
+#WallMessages=yes
+
+# /etc/systemd/logind.conf.d/10-ignore-power-button.conf
+[Login]
+HandlePowerKey=ignore
+
+# /etc/systemd/logind.conf.d/20-inhibit-delay.conf
+# omarchy-sleep-lock.service holds a delay inhibitor so the session is locked
+# before the machine suspends. A delay inhibitor is a timer, not a promise:
+# logind suspends anyway once the window expires, locked or not. Five seconds
+# is not enough when closing the lid also reconfigures displays, because
+# Quickshell waits for the screen set to settle before it can secure.
+#
+# This only costs anything when locking is broken. A healthy lock releases the
+# inhibitor the moment the session reports secure, well under a second.
+[Login]
+InhibitDelayMaxSec=15
+
+# /etc/systemd/logind.conf.d/30-lid-external-power.conf
+# A closed lid on external power is almost always a laptop docked to a display.
+# logind only treats it as docked while an external connector has an active
+# output, and that drops out whenever the display re-enumerates (Thunderbolt
+# displays like the Pro Display XDR do this on wake and at random) or Hyprland
+# reconfigures outputs. Each gap suspends the machine mid-use, and after every
+# wake logind rechecks the lid 30 seconds later, so a display slow to return
+# puts it straight back to sleep.
+#
+# On power, leave the lid to Omarchy: omarchy-system-lid-close still locks when
+# no external display is attached. On battery, closing the lid suspends as before.
+[Login]
+HandleLidSwitchExternalPower=ignore
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillUserProcesses
+b false
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillOnlyUsers
+as 0
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager KillExcludeUsers
+as 0
+  [rc=0]
++ busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager UserStopDelayUSec
+t 10000000
+  [rc=0]
++ grep -rn pam_systemd /etc/pam.d/
+/etc/pam.d/sddm-greeter:17:session		optional pam_systemd.so
+/etc/pam.d/system-login:20:-session   optional   pam_systemd.so
+/etc/pam.d/omarchy-lock-password:3:-auth      [success=2 default=ignore]  pam_systemd_home.so
+/etc/pam.d/system-auth:6:-auth      [success=2 default=ignore]  pam_systemd_home.so
+/etc/pam.d/system-auth:15:-account   [success=1 default=ignore]  pam_systemd_home.so
+/etc/pam.d/system-auth:20:-password  [success=1 default=ignore]  pam_systemd_home.so
+/etc/pam.d/system-auth:24:-session   optional                    pam_systemd_home.so
+/etc/pam.d/sudo.pacnew:5:session		optional	pam_systemd.so class=none
+/etc/pam.d/omarchy-login:4:# session type and desktop, which pam_systemd records with logind. greetd sets
+/etc/pam.d/omarchy-login:5:# neither, and pam_systemd would otherwise take the VT's type, tty.
+/etc/pam.d/omarchy-login:8:# gnome-keyring-daemon during session open (after pam_systemd) before apps start.
+  [rc=0]
+=== setup
++ useradd -m -s /bin/bash credleasetest
+  [rc=0]
++ loginctl show-user credleasetest -p Linger
+  [rc=1]
+
+=================== scenario: terminate (22:36:11) mode=terminate only_unit=no tty=1
+session id: 27
++ loginctl show-session 27
+Id=27
+Name=credleasetest
+Service=runuser-l
+Scope=session-27.scope
+Leader=77394
+Type=tty
+Class=user
+State=active
+--- observe: inside session, before logout (22:36:12)
+setsid-survivor pid=77434 ALIVE cgroup=/user.slice/user-1001.slice/session-27.scope
+setsid-watcher pid=77435 ALIVE cgroup=/user.slice/user-1001.slice/session-27.scope
+unit pid=77437 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+27 1001 credleasetest -     77394 user    pts/5 no -
+28 1001 credleasetest -     77397 manager -     no -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=active
+Sessions=28 27
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 11 credleasetest credleasetest 280 Dec  9 22:36 .
+drwxr-xr-x  4 root          root           80 Dec  9 22:36 ..
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 bus
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-survivor
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-watcher
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-unit
+drwx------  2 credleasetest credleasetest 160 Dec  9 22:36 gnupg
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 keyring
+drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 p11-kit
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0-manager
+drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 pulse
+drwxr-xr-x 10 credleasetest credleasetest 320 Dec  9 22:36 systemd
+drwxr-xr-x  3 credleasetest credleasetest  60 Dec  9 22:36 varlink
++ loginctl terminate-session 27
+  [rc=0]
+session runner exited rc=143
++ cat session.out
+  | == in session: id=1001 XDG_SESSION_ID=27 XDG_RUNTIME_DIR=/run/user/1001
+  | Id=27
+  | Remote=no
+  | Service=runuser-l
+  | Scope=session-27.scope
+  | Type=tty
+  | Class=user
+  | State=active
+  | 0::/user.slice/user-1001.slice/session-27.scope
+  | /dev/pts/5
+  | started setsid-survivor pid=77434
+  | started setsid-watcher pid=77435
+  | Running as unit: cred-lease-test.service; invocation ID: 2aa16561f7074b9ca0892dce133d76f7
+  | ActiveState=active
+  | MainPID=77437
+  | ControlGroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
+  | total 0
+  | drwx------ 11 credleasetest credleasetest 280 Dec  9 22:36 .
+  | drwxr-xr-x  4 root          root           80 Dec  9 22:36 ..
+  | srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 bus
+  | drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-survivor
+  | drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-watcher
+  | drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-unit
+  | drwx------  2 credleasetest credleasetest 160 Dec  9 22:36 gnupg
+  | drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 keyring
+  | drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 p11-kit
+  | srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0
+  | srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0-manager
+  | drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 pulse
+  | drwxr-xr-x 10 credleasetest credleasetest 320 Dec  9 22:36 systemd
+  | drwxr-xr-x  3 credleasetest credleasetest  60 Dec  9 22:36 varlink
+  | 
+  | Session terminated, killing shell... ...killed.
+--- observe: +3 s after logout (22:36:17)
+setsid-survivor pid=77434 DEAD
+setsid-watcher pid=77435 DEAD
+unit pid=77437 ALIVE cgroup=/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service
++ loginctl list-sessions
+28 1001 credleasetest -     77397 manager -    no -
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+State=closing
+Sessions=28
+Linger=no
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+active
+active
++ ls -la /run/user/1001
+total 0
+drwx------ 11 credleasetest credleasetest 280 Dec  9 22:36 .
+drwxr-xr-x  4 root          root           80 Dec  9 22:36 ..
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 bus
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-survivor
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-setsid-watcher
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 cred-unit
+drwx------  2 credleasetest credleasetest 160 Dec  9 22:36 gnupg
+drwx------  2 credleasetest credleasetest  60 Dec  9 22:36 keyring
+drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 p11-kit
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0
+srw-rw-rw-  1 credleasetest credleasetest   0 Dec  9 22:36 pipewire-0-manager
+drwxr-xr-x  2 credleasetest credleasetest  60 Dec  9 22:36 pulse
+drwxr-xr-x 10 credleasetest credleasetest 320 Dec  9 22:36 systemd
+drwxr-xr-x  3 credleasetest credleasetest  60 Dec  9 22:36 varlink
+--- observe: +18 s after logout (UserStopDelaySec=10s elapsed) (22:36:32)
+setsid-survivor pid=77434 DEAD
+setsid-watcher pid=77435 DEAD
+unit pid=77437 DEAD
++ loginctl list-sessions
+  (no sessions for credleasetest)
++ loginctl show-user credleasetest -p State -p Linger -p Sessions
+Failed to get user: User ID 1001 is not logged in or lingering
++ systemctl is-active user@1001.service user-runtime-dir@1001.service
+inactive
+inactive
++ ls -la /run/user/1001
+ls: cannot access '/run/user/1001': No such file or directory
++ agent logs
+  | 22:36:11 setsid-survivor pid=77434 start sid=77434 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-27.scope sock=/run/user/1001/cred-setsid-survivor/agent.sock ino=65
+  | 22:36:11 setsid-watcher pid=77435 start sid=77435 ppid=1 cgroup=0::/user.slice/user-1001.slice/session-27.scope sock=/run/user/1001/cred-setsid-watcher/agent.sock ino=67
+  | 22:36:11 unit pid=77437 start sid=77437 ppid=77397 cgroup=0::/user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-test.service sock=/run/user/1001/cred-unit/agent.sock ino=69
+  | 22:36:12 setsid-survivor pid=77434 got signal SIGHUP
+  | 22:36:12 setsid-survivor pid=77434 got signal SIGTERM
+  | 22:36:12 setsid-watcher pid=77435 got signal SIGTERM
+  | 22:36:16 unit pid=77437 alive
+  | 22:36:21 unit pid=77437 alive
+  | 22:36:24 unit pid=77437 got signal SIGTERM
+--- cleanup
+no leftover agent.py processes
+=== teardown
++ loginctl terminate-user credleasetest
+  [rc=1]
++ userdel -r credleasetest
+userdel: credleasetest mail spool (/var/spool/mail/credleasetest) not found
+  [rc=0]
++ rm -rf /var/tmp/cred-lease-test
+  [rc=0]
+=== done 22:36:46

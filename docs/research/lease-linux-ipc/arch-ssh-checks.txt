@@ -1,0 +1,86 @@
+# Manual sshd logout checks on the physical Arch (Omarchy) host, 2026-12-09.
+# Test user credsshtest (uid 1001), created for these checks with one
+# authorized key and deleted afterwards (userdel -r). It had no other session.
+# Logins: Windows OpenSSH client, `ssh -tt credsshtest@<host> '<cmds>; exit'`.
+# Observations: a separate ssh login as another user (quest), with sudo where
+# needed. Observed via loginctl, `systemctl is-active user@1001.service`,
+# pgrep and /proc/<pid>/cgroup -- never `systemctl --user -M`, which can start
+# a user manager itself. Terminal escape codes removed; output otherwise as
+# printed. Clock: the host's local time.
+
+=== A: unit only, real ssh login (logged in 22:37:16)
+Id=33
+Remote=yes
+Service=sshd
+Type=tty
+Class=user
+Running as unit: cred-lease-ssh.service; invocation ID: 864f75101d4c4786a77d2e4383d616eb
+active
+Connection to <host> closed.
+logged out 22:37:17
+
+--- first look (22:37:26, +9 s)
+sessions:
+34 1001 credsshtest -     87034 manager -    no -
+State=closing
+Sessions=34
+Linger=no
+active                                  # user@1001.service
+unit sleep:
+87054 /usr/bin/sleep 100000
+/run/user/1001
+
+--- +27 s (22:37:44)
+sessions:
+  none
+Failed to get user: User ID 1001 is not logged in or lingering
+inactive                                # user@1001.service
+unit sleep:
+  none
+ls: cannot access '/run/user/1001': No such file or directory
+
+=== B: setsid leftover + unit, real ssh login (logged in 22:37:55)
+Id=37
+Service=sshd
+Class=user
+Running as unit: cred-lease-ssh.service; invocation ID: 29ad3190aad94105bca0e0a1d409322b
+87179 sleep 100001                      # setsid -f
+87181 (sleep)                           # the unit, still exec'ing
+Connection to <host> closed.
+logged out 22:37:56
+
+--- +22 s (22:38:18)
+37 1001 credsshtest -     87154 user    pts/4 no -
+38 1001 credsshtest -     87159 manager -     no -
+State=closing
+Sessions=38 37
+active                                  # user@1001.service
+87179 sleep 100001
+87181 /usr/bin/sleep 100000
+87179 /user.slice/user-1001.slice/session-37.scope
+87181 /user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-ssh.service
+/run/user/1001
+
+--- +63 s (22:38:59)
+37 1001 credsshtest -     87154 user    pts/4 no -
+38 1001 credsshtest -     87159 manager -     no -
+State=closing
+Sessions=38 37
+active                                  # user@1001.service
+87179 sleep 100001
+87181 /usr/bin/sleep 100000
+87179 /user.slice/user-1001.slice/session-37.scope
+87181 /user.slice/user-1001.slice/user@1001.service/app.slice/cred-lease-ssh.service
+/run/user/1001
+
+--- root kills only the setsid leftover (22:39:07): sudo pkill -u credsshtest -f "sleep 100001"
+--- +18 s (22:39:25)
+  no sessions
+inactive                                # user@1001.service
+  no sleep
+ls: cannot access '/run/user/1001': No such file or directory
+
+=== teardown
+userdel: credsshtest mail spool (/var/spool/mail/credsshtest) not found
+id: 'credsshtest': no such user
+ls: cannot access '/home/credsshtest': No such file or directory

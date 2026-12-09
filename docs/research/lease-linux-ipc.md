@@ -14,6 +14,13 @@ or a console to create them. Read them as evidence about systemd 255 on
 Ubuntu with its default logind settings, not as a measurement of a physical
 Debian box.
 
+**Re-run on a physical Arch host, 2026-12-09**, for
+[#27](https://github.com/mfic/cred/issues/27): every verdict below held on a
+physical Omarchy (Arch) machine with systemd 261, and the logout claims held
+for **real sshd logins** too. See
+[Run 3: a physical Arch host over sshd](#run-3-a-physical-arch-host-over-sshd).
+Debian and Ubuntu on real hardware remain unmeasured.
+
 ## Verdicts
 
 | # | Claim (#16) | Verdict on WSL2 Ubuntu 24.04.4, systemd 255.4-1ubuntu8.18 |
@@ -344,10 +351,91 @@ The verdict on 4a is therefore "not observed", not "refuted".
 - **Under logind, do not count on the `$XDG_RUNTIME_DIR` watcher to end the
   agent.** Whether it helps on hosts without logind is untested.
 
+## Run 3: a physical Arch host over sshd
+
+For [#27](https://github.com/mfic/cred/issues/27), run on 2026-12-09.
+
+**Host.** A physical laptop (`systemd-detect-virt` gives `none`) running
+Omarchy 4.0.4, which is Arch-based (`ID_LIKE=arch`). Kernel
+`7.2.5-3-omarchy`, **systemd 261 (`261.2-1-arch`)**, Python 3.14.7. The
+shipped `logind.conf` has every setting commented out and shows
+`#KillUserProcesses=no` and `#UserStopDelaySec=10`. Its two drop-ins set only
+`HandlePowerKey` and `InhibitDelayMaxSec`. At runtime, `KillUserProcesses` is
+`b false` and `UserStopDelayUSec` is `t 10000000`. `pam_systemd` comes in
+through `system-login`, which `runuser-l` and sshd include.
+
+**What was run.**
+
+1. `run.sh` unchanged, except `--regid=nogroup` became `--regid=nobody`,
+   because Arch has no `nogroup` group.
+   [`arch-run1-transcript.txt`](lease-linux-ipc/arch-run1-transcript.txt).
+2. [`run-terminate.sh`](lease-linux-ipc/run-terminate.sh) re-runs only the
+   `terminate` scenario. In run 1 that scenario **measured nothing**; see
+   [A driver bug on newer systemd](#a-driver-bug-on-newer-systemd).
+   [`arch-terminate-transcript.txt`](lease-linux-ipc/arch-terminate-transcript.txt).
+3. Two manual checks with **real sshd logins** of a second throwaway user,
+   `credsshtest`, which had no other session. Each was a single
+   `ssh -tt … '<cmds>; exit'` login, observed from a separate login as
+   another user. [`arch-ssh-checks.txt`](lease-linux-ipc/arch-ssh-checks.txt).
+
+Both throwaway users, their homes and `/var/tmp/cred-lease-test` were deleted
+afterwards, and `/var/lib/systemd/linger` was left empty.
+
+**Verdicts.**
+
+| # | Claim | Arch, systemd 261, `runuser-l` sessions | Arch, real sshd login |
+|---|---|---|---|
+| 1 | `SO_PEERCRED` both ways; `nobody` refused | **Confirmed.** `MATCH = True` twice, `errno=13` for `nobody` | — |
+| 2 | A `setsid` agent survives logout by exit | **Confirmed.** Alive at +60 s, session `closing` | **Confirmed** (B). Alive at +63 s, session 37 `closing`, cgroup `session-37.scope` |
+| 2 | …but dies at `terminate-session` | **Confirmed** (run 2). Both agents dead at +3 s, after `SIGHUP`/`SIGTERM` | not tested |
+| 2a | `KillUserProcesses` is `no` | **Confirmed for Arch**: compiled-in default `no`, runtime `false` | same host |
+| 3 | A `systemd-run --user` agent dies at final logout | **Confirmed.** `SIGTERM` 10 s after logout; dead at +18 s | **Confirmed** (A). Logout 22:37:17, manager `inactive` and unit gone by 22:37:44 |
+| 3 | …unless a leftover keeps the session `closing` | **Confirmed.** Unit alive at +60 s; stopped about 10 s after the leftovers were killed | **Confirmed** (B). Unit alive at +63 s; manager `inactive` 18 s after the leftover was killed |
+| 3a | Linger keeps the unit alive, and `disable-linger` stops it | **Confirmed.** Alive at +18 s with `State=lingering`; `SIGTERM` the same second as `disable-linger` | not tested |
+| 4 | `$XDG_RUNTIME_DIR` is removed at logout | **Confirmed**, always after the user manager stopped | **Confirmed** (A, and B after the kill) |
+| 4a | The runtime-dir watcher fires | **Not observed.** No `NOTICED` line, for the same reasons as on WSL2 | — |
+
+### A driver bug on newer systemd
+
+On this host's systemd 261, logind gives each user's service manager its own
+session with `Class=manager` (`Service=systemd-user`). The WSL2 runs on
+systemd 255 show none. The version that introduced them was not checked. The
+manager session is listed next to the login session:
+
+```
+17 1001 credleasetest -     33186 user    pts/5 no -
+18 1001 credleasetest -     33257 manager -     no -
+```
+
+`run.sh` takes the user's **last** session, so in the `exit` and `terminate`
+scenarios it picked the `manager` session. That did not matter for `exit`,
+which only prints the id. For `terminate`, though, `loginctl
+terminate-session 18` hit the manager session. Login session 17 then ran
+its full 120 s hold and ended by exiting, so run 1's `terminate` result is a
+second `exit` run and says nothing about `terminate-session`.
+`run-terminate.sh` filters on `$6 == "user"` and gives the result in the
+table. WSL2 runs 1 and 2 have no manager sessions, so they are
+unaffected.
+
+**For the lease agent**, a user who is logged out still shows a
+`manager` session while their user manager is up (`Sessions=34` in A at
++9 s). Any check that asks "does this user have a session left?" must count
+only `Class=user` sessions.
+
+### What changes for the spec
+
+Nothing in the map's premise 5 changes. The limits it states (logoff is
+best-effort, a `setsid` agent and any leftover process outlive logout, linger
+keeps the agent alive) were measured again on a physical host with a newer
+systemd, and over sshd.
+
 ## Still unverified
 
-- Debian (12 or 13), including its `KillUserProcesses` default.
-- A real login (sshd, console or desktop) on a physical machine or a full VM.
+- Debian (12 or 13) and Ubuntu on real hardware, including their
+  `KillUserProcesses` defaults. Arch and WSL2 Ubuntu both give `false`.
+- A console or desktop login. sshd is now covered (run 3).
+- `terminate-session` and linger for an sshd login. Both were measured
+  only with `runuser-l` sessions.
 - `KillUserProcesses=yes`, a non-default `UserStopDelaySec`, more than one
   session at a time, and leftover processes other than `setsid`.
 - Which check blocks the cross-user connect: the directory mode or the socket
