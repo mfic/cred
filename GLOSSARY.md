@@ -4,6 +4,10 @@ Per-repository encrypted credentials: an age-encrypted store committed with the 
 
 ## Language
 
+**Key protection**:
+How a cred store's age key is kept at rest and unlocked: a plain file, an OS keystore, or an external system such as 1Password. The one place opening a store may prompt.
+_Avoid_: provider, source, keystore (a keystore is one kind of key protection)
+
 **Lease**:
 A time-limited grant to read a fixed set of named secrets, each carried with its own description, without their source being unlocked, ending at expiry or on revocation. Ending a lease stops cred serving the secret and destroys the lease agent's copy; it does not invalidate the secret at the service that issued it.
 _Avoid_: temporary entry, temporary secret, expiring credential, token
